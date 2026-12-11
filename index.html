@@ -110,7 +110,7 @@ textarea{display:block;resize:vertical;line-height:1.55;min-height:12rem}
 .grille{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:start}
 #vue-calcul>p{color:var(--gris);font-size:.92rem;max-width:95ch}
 .ligne-p{display:grid;grid-template-columns:minmax(210px,1.5fr) 1fr 1fr 88px 40px;gap:.55rem;align-items:end;margin-bottom:.55rem}
-.ligne-pose{display:grid;grid-template-columns:110px 130px 40px;gap:.55rem;align-items:end;margin-bottom:.55rem}
+.ligne-pose{display:grid;grid-template-columns:110px 130px minmax(180px,240px) 40px;gap:.55rem;align-items:end;margin-bottom:.55rem}
 .suppr{appearance:none;border:1px solid #C9CDD6;background:#fff;color:var(--gris);border-radius:6px;cursor:pointer;height:40px;font-size:.95rem}
 .suppr:hover{border-color:var(--rouge);background:#FDF3F2;color:var(--rouge)}
 .presets{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 1.1rem}
@@ -144,9 +144,15 @@ textarea{display:block;resize:vertical;line-height:1.55;min-height:12rem}
 .total-bar{background:var(--accent);color:#fff;border-radius:var(--r);padding:.95rem 1.2rem;margin-top:1rem;font-size:1rem;display:flex;justify-content:flex-start;align-items:baseline;gap:.2rem .6rem;flex-wrap:wrap}
 .total-bar b{font-size:1.3rem;font-weight:700;white-space:nowrap}
 .err{color:var(--rouge);font-weight:600;margin:.7rem 0}
+.decompte{margin-top:1.2rem}
+.decompte h4{margin:0 0 .4rem;font-size:.95rem}
+.decompte table{margin:.4rem 0}
+.decompte tr.grp th{background:var(--accent-pale);text-align:left}
+.decompte td:last-child,.decompte tr.grp th.mono{white-space:nowrap;text-align:right}
 
 @media (max-width:760px){
   .ligne-p{grid-template-columns:1fr 1fr;} .ligne-p>div:first-child{grid-column:1/-1}
+  .ligne-pose{grid-template-columns:1fr 1fr}
   .marque-texte{border-left:0;padding-left:0}
   .btn-regles{margin-left:0}
 }
@@ -212,7 +218,8 @@ textarea{display:block;resize:vertical;line-height:1.55;min-height:12rem}
     </fieldset>
 
     <fieldset>
-      <legend>Congés annuels déjà posés (par année d'acquisition)</legend>
+      <legend>Congés annuels déjà posés et report déjà attribué (par année d'acquisition)</legend>
+      <p class="aide" style="margin-top:0">Pour chaque année : les congés déjà posés et, facultatif, le <b>report déjà attribué à l'agent dans l'année</b>. Ce report <b>n'entre pas dans le calcul</b> : il alimente un décompte en fin de fiche, pour ne pas dépasser le seuil de 20 j (maladie) ou 25 j (parental ou familial).</p>
       <div id="poses"></div>
       <button type="button" class="btn sec mini" onclick="ajouterPose()">+ Ajouter une année</button>
     </fieldset>
@@ -251,6 +258,7 @@ textarea{display:block;resize:vertical;line-height:1.55;min-height:12rem}
     <li><a href="#r-exemples">Exemples de contrôle</a></li>
     <li><a href="#r-courrier">Courrier d'information à l'agent</a></li>
     <li><a href="#r-tests">Jeu de tests</a></li>
+    <li><a href="#r-decompte">Report déjà attribué dans l'année (décompte final)</a></li>
   </ol>
 
   <h3 id="r-donnees">1. Les données saisies</h3>
@@ -260,6 +268,7 @@ textarea{display:block;resize:vertical;line-height:1.55;min-height:12rem}
     <tr><td><b>Date d'information</b> de l'agent (facultative)</td><td>Fixe le point de départ des reports « à la reprise » (voir §7). Sans date, le calcul est <b>provisoire</b> et s'appuie sur la date de reprise.</td></tr>
     <tr><td><b>Périodes</b> : type, début, fin (incluse), quotité</td><td>Base de tous les droits acquis. La quotité est saisie période par période (temps plein 100 %, temps partiel 80 %, 90 %, temps partiel thérapeutique 50 %…).</td></tr>
     <tr><td><b>Congés annuels déjà posés</b>, par année</td><td>Déduits des congés acquis avant l'absence de l'année correspondante (voir §5).</td></tr>
+    <tr><td><b>Report déjà attribué à l'agent dans l'année</b>, par année (facultatif)</td><td>N'entre pas dans le calcul : sert uniquement au décompte final en bas de fiche (voir §15).</td></tr>
     <tr><td>Date du jour</td><td>Lue automatiquement ; sert uniquement à distinguer « délai écoulé à ce jour » et « en cours ».</td></tr>
   </table>
   <table style="margin-top:.8rem">
@@ -409,19 +418,17 @@ textarea{display:block;resize:vertical;line-height:1.55;min-height:12rem}
   <div class="note">Les exemples chiffrés du document de procédure d'origine ont été établis avec un arrondi au 0,5 supérieur : avec l'arrondi au 0,5 le plus proche, certaines périodes diffèrent de 0,5 j.</div>
 
   <h3 id="r-courrier">13. Courrier d'information à l'agent</h3>
-  <p>Sous le détail du calcul, l'outil prépare un <b>projet de courrier</b> (objet et message) destiné à informer l'agent de ses droits à report. Chaque donnée du courrier est une <b>variable</b> reprise du calcul : le texte est <b>reconstruit à chaque nouveau calcul</b>.</p>
+  <p>Sous le détail du calcul, l'outil prépare un <b>projet de courrier</b> (objet et message) qui <b>suit le modèle de mail fourni par les RH</b>. Les textes fixes du modèle (formule d'appel, références aux décrets, paragraphe sur Incovar, clôture) sont repris tels quels ; les « … » et les « X » du modèle sont des <b>variables</b> remplacées par les valeurs du calcul. Le texte est <b>reconstruit à chaque nouveau calcul</b>.</p>
   <table>
-    <tr><th style="width:28%">Variable</th><th>Origine</th></tr>
+    <tr><th style="width:28%">Variable du modèle</th><th>Origine</th></tr>
     <tr><td>Agent (dans l'objet)</td><td>Champ « Identification » du formulaire (omis s'il est vide).</td></tr>
-    <tr><td>Date de reprise</td><td>Date de reprise saisie. Le texte dit « Suite à votre reprise de fonctions le … » si elle est passée ou du jour, « Dans la perspective de votre reprise de fonctions prévue le … » si elle est à venir.</td></tr>
-    <tr><td>Nature de l'absence</td><td>Types de périodes saisis : congé pour raison de santé, congé lié aux responsabilités parentales ou familiales, ou les deux.</td></tr>
-    <tr><td>Total des jours reportables</td><td>Total de la fiche (§10), en trois formulations : positif, nul, ou négatif (régularisation).</td></tr>
-    <tr><td>Récapitulatif</td><td>Une ligne par droit à report de la fiche : année, nature, jours, dates de début et de fin de la fenêtre de report et, le cas échéant, « date limite dépassée à ce jour » ou « échue avant votre reprise ».</td></tr>
-    <tr><td>Détail par année</td><td>Pour chaque année : chaque période (dates, nature, quotité, jours acquis), les congés posés et l'écrêtement déduits, le plafond appliqué, et le solde reportable avec ses dates.</td></tr>
-    <tr><td>Rappels</td><td>Plafond de 20 j ou 25 j quand un écrêtement a eu lieu ; rappel du régime de droit commun pour les congés acquis à partir de la reprise.</td></tr>
-    <tr><td>Choix à indiquer</td><td>Un paragraphe par année concernée par l'option CeA (§9), avec les plafonds applicables.</td></tr>
+    <tr><td>Motif et périodes d'absence</td><td>Périodes de congé pour raison de santé et/ou de congé lié aux responsabilités parentales ou familiales saisies, avec leurs dates (« du … au … inclus »). Les périodes qui se suivent sans interruption sont regroupées en une seule.</td></tr>
+    <tr><td>« Au titre de l'année X » — congés acquis <b>avant</b> l'absence</td><td>Solde reportable de l'année (congés acquis − congés déjà pris − éventuel plafond) et période de report. La mention « déduction faite de X jours de congés annuels déjà pris au titre de cette année‑là » n'apparaît que s'il y a des congés posés. Un solde négatif devient une phrase de régularisation.</td></tr>
+    <tr><td>« Au titre de l'année X » — congés acquis <b>pendant</b> l'absence</td><td>Jours reportables de l'année (maladie et familial additionnés) et période de report. Si la période de 15 mois est terminée avant la reprise, la phrase du modèle « Le délai de droit de report de 15 mois étant échu, vous ne pouvez plus bénéficier de ce report » est ajoutée. Une phrase signale le plafond de report lorsqu'un écrêtement a eu lieu.</td></tr>
+    <tr><td>« Au titre de l'année X » — droit commun</td><td>Ligne ajoutée pour l'année de la reprise : règles de droit commun pour les congés acquis après les périodes d'absence.</td></tr>
   </table>
   <ul>
+    <li>Si aucun report n'est possible, le courrier le dit (« vous ne pouvez pas bénéficier d'un droit au report ») et les paragraphes sur l'alimentation des jours et sur leur perte sont omis.</li>
     <li>Le message est <b>modifiable</b> avant d'être copié. Les boutons « Copier l'objet » et « Copier le message » le placent dans le presse‑papiers de l'ordinateur, pour le coller dans la messagerie.</li>
     <li>Le courrier <b>n'est pas imprimé</b> avec la fiche.</li>
     <li><b>L'outil n'envoie aucun message</b> et aucune donnée ne quitte le navigateur.</li>
@@ -442,6 +449,26 @@ textarea{display:block;resize:vertical;line-height:1.55;min-height:12rem}
     <li>Une autre graine peut être saisie, ou tirée au hasard, pour relancer la génération. En cas d'écart, le dossier concerné est affiché et peut être chargé dans le calculateur.</li>
     <li>Les mêmes contrôles s'exécutent en ligne de commande : <span class="mono">node interface/tests/run-tests.js</span> (Node.js).</li>
     <li>Les dossiers de test ne portent aucun nom d'agent.</li>
+  </ul>
+
+  <h3 id="r-decompte">15. Report déjà attribué à l'agent dans l'année (décompte final)</h3>
+  <p>Cette précision <b>n'entre pas dans le calcul</b> : elle ne modifie ni les droits, ni les plafonds, ni le total de la fiche. Elle alimente un <b>décompte final</b>, affiché sous le total, qui rappelle de <b>ne pas dépasser le seuil de report</b> (20 j pour la maladie, 25 j pour le parental ou familial, à temps plein) lorsque l'agent a déjà bénéficié d'un report au cours de la même année.</p>
+  <ul>
+    <li><b>Saisie :</b> dans la zone « Congés annuels déjà posés et report déjà attribué », une ligne par <b>année d'acquisition</b>, avec le champ « Report déjà attribué dans l'année ». Le champ est facultatif.</li>
+    <li><b>Seuil :</b> le plafond de l'année (§6), soit 20 j ou 25 j à temps plein, proratisé selon les quotités.</li>
+    <li><b>Imputation :</b> le report déjà attribué d'une année est imputé sur le seuil « maladie » lorsque l'année comporte des droits au titre de la maladie ; sinon sur le seuil « parental / familial ».</li>
+  </ul>
+  <p class="formule">report supplémentaire attribuable = min [ droits calculés ; max (0 ; seuil − report déjà attribué) ]  ·  au‑delà du seuil = droits calculés − attribuable</p>
+  <table>
+    <caption>Exemple</caption>
+    <tr><th>Droits calculés</th><th>Report déjà attribué</th><th>Seuil</th><th>Report attribuable</th><th>Au‑delà du seuil</th></tr>
+    <tr><td>17 j</td><td>5 j</td><td>20 j</td><td><b>15 j</b></td><td>2 j (perdus)</td></tr>
+  </table>
+  <ul>
+    <li><b>Droits calculés</b> = lignes de la fiche pour l'année et la nature concernées, hors droits « perdus », régularisations comprises (jamais en dessous de 0).</li>
+    <li>Sans saisie, <b>aucun jour n'est signalé au‑delà du seuil</b> : les droits calculés respectent déjà le plafond de l'année.</li>
+    <li>Un report saisi pour une année sans droit rattaché à un seuil dans ce calcul est <b>ignoré</b> (un message l'indique). Les congés acquis avant l'absence d'une année sans absence (§4) ne sont rattachés à aucun seuil : ils ne figurent pas dans le décompte.</li>
+    <li>Le décompte figure sur la fiche imprimée. Le courrier à l'agent n'est pas modifié.</li>
   </ul>
 
   <div class="regles-barre bas">
@@ -641,13 +668,13 @@ function analyserAnnee(an, segsAnnee, ctx){
 function lignesRecapAnnee(A){
   const out=[], an=A.an;
   if(A.avant && A.avant.report>0)
-    out.push({an, type:'avant', libelle:`CA ${an} acquis avant l'absence`, jours:A.avant.report, debut:A.avant.depart, fin:A.avant.fin, etat:A.avant.etat});
+    out.push({an, type:'avant', nature:A.causeAvant, libelle:`CA ${an} acquis avant l'absence`, jours:A.avant.report, debut:A.avant.depart, fin:A.avant.fin, etat:A.avant.etat});
   if(A.avant && A.avant.report<0)
-    out.push({an, type:'regul', libelle:`CA ${an} — régularisation trop‑posés`, jours:A.avant.report, debut:null, fin:null, etat:null});
+    out.push({an, type:'regul', nature:A.causeAvant, libelle:`CA ${an} — régularisation trop‑posés`, jours:A.avant.report, debut:null, fin:null, etat:null});
   if(A.sante.totalRetenu>0)
-    out.push({an, type:'sante', libelle:`CA ${an} acquis pendant la maladie`, jours:A.sante.totalRetenu, debut:A.sante.depart, fin:A.sante.fin, etat:A.sante.etat});
+    out.push({an, type:'sante', nature:'SANTE', libelle:`CA ${an} acquis pendant la maladie`, jours:A.sante.totalRetenu, debut:A.sante.depart, fin:A.sante.fin, etat:A.sante.etat});
   if(A.fam.totalRetenu>0)
-    out.push({an, type:'fam', libelle:`CA ${an} acquis pendant le congé parental/familial`, jours:A.fam.totalRetenu, debut:A.fam.depart, fin:A.fam.fin, etat:A.fam.etat});
+    out.push({an, type:'fam', nature:'FAM', libelle:`CA ${an} acquis pendant le congé parental/familial`, jours:A.fam.totalRetenu, debut:A.fam.depart, fin:A.fam.fin, etat:A.fam.etat});
   return out;
 }
 
@@ -680,6 +707,53 @@ function calculerReports(e){
   }
   return {reprise, info, aujourdhui:e.aujourdhui, annees, recap, total};
 }
+
+/* ---------- Décompte final : report déjà attribué dans l'année ----------
+   N'ENTRE PAS dans le calcul : le modèle n'est jamais modifié.
+   Pour chaque année de référence et chaque nature (maladie / parental ou familial) :
+       restant    = max(0 ; seuil − report déjà attribué)
+       attribuable = min(droits calculés ; restant)
+       au-delà du seuil = droits calculés − attribuable
+   Seuil = plafond de l'année (20 j / 25 j à temps plein, proratisé selon les quotités : voir plafondProratise).
+   Droits calculés = lignes de la fiche (même année, même nature), hors droits « perdus », régularisations comprises, jamais < 0.
+   Le report déjà attribué d'une année est imputé sur le seuil « maladie » si l'année comporte des droits au titre de la maladie,
+   sinon sur le seuil « parental / familial ». Les congés « avant l'absence » d'une année sans absence (rattachés à aucun plafond)
+   n'entrent pas dans le décompte. */
+function decompteSeuil(modele, reports){
+  reports = reports || {};
+  const valeur = an => { const v = parseFloat(reports[an]); return v > 0 ? v : 0; };
+  const groupes = [], ignores = [];
+  for(const A of modele.annees){
+    const dejaAn = valeur(A.an);
+    const lignes = modele.recap.filter(l=>l.an===A.an && l.nature);
+    const aSante = lignes.some(l=>l.nature==='SANTE');
+    let recu = false;
+    for(const [nature, cle, libelle, base] of [['SANTE','sante','maladie',PLAFOND_SANTE], ['FAM','fam','parental / familial',PLAFOND_FAM]]){
+      const ls = lignes.filter(l=>l.nature===nature);
+      if(!ls.length) continue;
+      let droits = 0;
+      for(const l of ls){
+        if(l.jours>0 && l.fin!==null && l.etat!=='PERDU') droits+=l.jours;
+        if(l.jours<0) droits+=l.jours;
+      }
+      droits = Math.max(0, droits);
+      const deja = (nature==='SANTE' || !aSante) ? dejaAn : 0;
+      if(deja>0) recu = true;
+      const plafond = A[cle].plafond, seuil = plafond.cap;
+      const restant = Math.max(0, seuil - deja), attribuable = Math.min(droits, restant);
+      groupes.push({an:A.an, nature, libelle, base, plafond, seuil, droits, deja, autre: nature==='FAM' && aSante && dejaAn>0,
+                    restant, attribuable, perdus: droits - attribuable});
+    }
+    if(dejaAn>0 && !recu) ignores.push(A.an);
+  }
+  for(const cle of Object.keys(reports)){
+    const an = Number(cle);
+    if(valeur(an)>0 && !modele.annees.some(A=>A.an===an)) ignores.push(an);
+  }
+  const somme = k => groupes.reduce((t,g)=>t+g[k],0);
+  return {groupes, ignores:[...new Set(ignores)].sort((a,b)=>a-b), droits:somme('droits'), attribuable:somme('attribuable'), perdus:somme('perdus'),
+          renseigne: Object.keys(reports).some(an=>valeur(an)>0)};
+}
 </script>
 
 <script id="courrier">
@@ -708,44 +782,33 @@ function txtPlafonds(A){
   if(S.compteurs.length) return `plafonné à ${nj(S.plafond.cap)} au titre de la maladie`;
   return `plafonné à ${nj(F.plafond.cap)} au titre des responsabilités parentales ou familiales`;
 }
-/* Fenêtre de report, avec son état */
-function txtFenetre(debut, fin, etat){
-  const p=`du ${fmt(debut)} au ${fmt(fin)}`;
-  if(etat==='PERDU') return `délai ${p} échu avant votre reprise : ces jours ne sont plus reportables`;
-  if(etat==='DEPASSE') return `à utiliser ${p} (date limite dépassée à ce jour)`;
-  return `à utiliser ${p}`;
-}
+/* ---------- Courrier selon le MODÈLE DE MAIL RH ----------
+   Trame du modèle : « Madame, Monsieur, » · périodes d'absence · décrets · « Ce report correspond au nombre de jours suivants » ·
+   une ligne par année (congés acquis avant l'absence / pendant l'absence / délai échu) · droit commun pour l'année de la reprise ·
+   paragraphe Incovar · « Enfin… perdus. » · « En vous souhaitant bonne réception. »
+   Les « … » et les « X » du modèle sont remplacés par les valeurs du calcul. */
 
-/* Détail d'une année : une ligne par période, puis le solde reportable */
-function detailAnnee(A){
-  const L=[`Année ${A.an}`];
-  for(const s of A.avant ? A.avant.segs : [])
-    L.push(`  • Du ${fmt(s.deb)} au ${fmt(s.fin)} — ${LIB_CONGE.ACT} (${Math.round(s.q*100)} %) : ${nj(s.acquis)} acquis avant votre absence`);
-  if(A.avant){
-    const a=A.avant;
-    if(a.report>0){
-      L.push(`    → Solde reportable : ${nj(a.report)} (${nj(a.acquis)} acquis`
-        + (a.poses>0 ? `, moins ${nj(a.poses)} déjà ${posesAcc(a.poses)}` : '')
-        + (a.ecretage>0 ? `, moins ${nj(a.ecretage)} au titre du plafond` : '')
-        + `), ${txtFenetre(a.depart, a.fin, a.etat)}.`);
-    } else if(a.report===0){
-      L.push(`    → Aucun jour reportable : les congés acquis avant votre absence ont été pris.`);
-    } else {
-      L.push(`    → Vous avez pris ${nj(-a.report)} de plus que les congés acquis avant votre absence : ce nombre est déduit de vos droits à report.`);
-    }
+/* Périodes d'absence (santé ou familial) ; les périodes qui se suivent sans interruption sont regroupées */
+function periodesAbsence(modele){
+  const segs=[];
+  for(const A of modele.annees) for(const s of A.segs) if(s.type==='SANTE' || s.type==='FAM') segs.push({deb:s.deb, fin:s.fin});
+  segs.sort((a,b)=>a.deb-b.deb);
+  const out=[];
+  for(const s of segs){
+    const d=out[out.length-1];
+    if(d && s.deb <= new Date(d.fin.getFullYear(), d.fin.getMonth(), d.fin.getDate()+1)){ if(s.fin>d.fin) d.fin=s.fin; }
+    else out.push({deb:s.deb, fin:s.fin});
   }
-  for(const [cle, quoi] of [['sante', LIB_CONGE.SANTE], ['fam', LIB_CONGE.FAM]]){
-    const p=A[cle];
-    for(const c of p.compteurs){
-      let t=`  • Du ${fmt(c.deb)} au ${fmt(c.fin)} — ${quoi} (${Math.round(c.q*100)} %) : ${nj(c.acquis)} acquis`;
-      if(c.retenu!==c.acquis) t+=`, ramenés à ${nj(c.retenu)} par application du plafond de ${nj(p.plafond.cap)}`;
-      t+= c.retenu>0 ? `. Report : ${txtFenetre(p.depart, p.fin, p.etat)}.` : `. Aucun jour reportable.`;
-      L.push(t);
-    }
-  }
-  for(const s of A.none) L.push(`  • Du ${fmt(s.deb)} au ${fmt(s.fin)} — ${LIB_CONGE.NONE} : aucun congé annuel acquis`);
-  return L.join('\n');
+  return out;
 }
+/* « du A au B inclus », « du A au B inclus et du C au D inclus », « …, du C au D inclus et du E au F inclus » */
+function listePeriodes(ps){
+  const t=ps.map(p=>`du ${fmt(p.deb)} au ${fmt(p.fin)} inclus`);
+  return t.length>1 ? t.slice(0,-1).join(', ') + ' et ' + t[t.length-1] : t[0];
+}
+const MOTIF_SANTE = 'raison de santé';
+const MOTIF_FAM = 'raison liée aux responsabilités parentales ou familiales';
+const DECRETS = "en application des dispositions du décret n° 2025-564 du 21 juin 2025 relatif aux régimes dérogatoires de report et d'indemnisation des droits à congé annuel dans la fonction publique et du décret n° 2026-768 du 11 août 2026 relatif à l'information du fonctionnaire sur les modalités de report de jours de congé annuel non pris.";
 
 /* Courrier complet : { objet, corps } */
 function construireCourrier(modele, identification){
@@ -753,47 +816,55 @@ function construireCourrier(modele, identification){
   const objet=`Information sur vos droits au report de congés annuels${agent ? ' — ' + agent : ''}`;
 
   const aSante=modele.annees.some(A=>A.sante.compteurs.length), aFam=modele.annees.some(A=>A.fam.compteurs.length);
-  const causes = aSante&&aFam ? `de votre ${LIB_CONGE.SANTE} et de votre ${LIB_CONGE.FAM}`
-               : aSante ? `de votre ${LIB_CONGE.SANTE}`
-               : aFam ? `de votre ${LIB_CONGE.FAM}`
-               : 'de votre absence';
-  const reprisePassee = modele.reprise <= modele.aujourdhui;
-  const intro = reprisePassee ? `Suite à votre reprise de fonctions le ${fmt(modele.reprise)}` : `Dans la perspective de votre reprise de fonctions prévue le ${fmt(modele.reprise)}`;
-  const t=modele.total;
-  const phraseTotal = t>0 ? `À la date de votre reprise, vous disposez de ${nj(t)} de congés annuels reportables.`
-                    : t===0 ? `Au regard des éléments ci-dessous, aucun jour de congé annuel n'est reportable.`
-                    : `Au regard des éléments ci-dessous, aucun jour n'est reportable : ${nj(-t)} ${posesAcc(-t)} en excédent ${-t<2 ? 'est' : 'sont'} à régulariser.`;
+  const motifsAbsence = aSante&&aFam ? `pour ${MOTIF_SANTE} et pour ${MOTIF_FAM}` : aSante ? `pour ${MOTIF_SANTE}` : aFam ? `pour ${MOTIF_FAM}` : '';
+  const natureGenerique = aSante&&!aFam ? 'pour raison de santé' : aFam&&!aSante ? 'liée aux responsabilités parentales ou familiales'
+                        : 'pour raison de santé ou liée aux responsabilités parentales ou familiales';
+  const natureAvant = A => A.causeAvant==='SANTE' ? 'pour raison de santé' : A.causeAvant==='FAM' ? 'liée aux responsabilités parentales ou familiales'
+                         : 'pour raison de santé ou liée aux responsabilités parentales ou familiales';
+  const dateLimite = etat => etat==='DEPASSE' ? ' La date limite de cette période est dépassée à ce jour.' : '';
+  const ECHU = ' Le délai de droit de report de 15 mois étant échu, vous ne pouvez plus bénéficier de ce report.';
 
-  const recap=modele.recap.map(l=>{
-    if(l.type==='regul') return `  • Année ${l.an} — régularisation : ${nj(-l.jours)} ${posesAcc(-l.jours)} en excédent par rapport aux congés acquis avant votre absence, à déduire de vos droits à report`;
-    const quoi={avant:'congés acquis avant votre absence', sante:`congés acquis pendant votre ${LIB_CONGE.SANTE}`, fam:`congés acquis pendant votre ${LIB_CONGE.FAM}`}[l.type];
-    return `  • Année ${l.an} — ${quoi} : ${nj(l.jours)}, ${txtFenetre(l.debut, l.fin, l.etat)}`;
-  });
-
-  const L=[
-    'Bonjour,', '',
-    `${intro}, nous vous informons de vos droits au report des congés annuels que vous n'avez pas pu prendre du fait ${causes}, conformément au décret n° 2025-564 du 21 juin 2025.`,
-    '', phraseTotal,
-    ...(modele.info.aInfo ? ['', `Cette information vous est donnée le ${fmt(modele.info.infoDate)} : lorsque le report de 15 mois court à compter de votre reprise, il débute le 1er jour du mois suivant l'information, soit le ${fmt(modele.info.depart)}.`] : []),
-    '',
-    'Récapitulatif de vos droits à report (chaque droit est reportable pendant 15 mois) :',
-    ...recap, '',
-    'Détail par année de référence (du 1er janvier au 31 décembre) :', ''
-  ];
-  modele.annees.forEach((A,i)=>{ L.push(detailAnnee(A)); L.push(''); });
-
-  const rappels=[];
-  if(modele.annees.some(A=>A.sante.ecret>0)) rappels.push(`Le report des congés relevant d'un congé pour raison de santé est limité à ${PLAFOND_SANTE} jours pour un agent à temps plein, proratisés selon vos quotités de travail.`);
-  if(modele.annees.some(A=>A.fam.ecret>0)) rappels.push(`Le report des congés relevant d'un congé lié aux responsabilités parentales ou familiales est limité à ${PLAFOND_FAM} jours pour un agent à temps plein, proratisés selon vos quotités de travail.`);
-  if(modele.annees.some(A=>A.apres.length && A.repriseCetteAnnee)) rappels.push(`Les congés acquis à compter de votre reprise relèvent du régime de droit commun et sont à utiliser selon le règlement du temps de travail en vigueur.`);
-  if(rappels.length){ L.push(...rappels, ''); }
-
+  /* une ligne par année et par nature de droit, dans l'ordre chronologique */
+  const lignes=[]; let effectifs=0;
   for(const A of modele.annees){
-    if(A.optionCeA && (A.sante.compteurs.length || A.fam.compteurs.length)){
-      L.push(`Choix à nous indiquer — congés de l'année ${A.an} : ${reprisePassee ? 'vous avez repris' : 'vous reprenez'} vos fonctions avant le 30/04/${A.an+1}. Pour ces congés, vous pouvez choisir entre le report de 15 mois (${txtPlafonds(A)}) et la prolongation de la période de référence jusqu'au 30/04/${A.an+1}, les jours non pris à cette date étant alors perdus. Merci de nous faire part de votre choix par retour de message.`, '');
+    const a=A.avant;
+    if(a){
+      if(a.report>0){
+        effectifs++;
+        const deduc=[];
+        if(a.poses>0) deduc.push(`${nj(a.poses)} de congés annuels déjà pris au titre de cette année-là`);
+        if(a.ecretage>0) deduc.push(`${nj(a.ecretage)} au titre du plafond de report`);
+        lignes.push(`- Au titre de l'année ${A.an} : le report est de ${nj(a.report)} de congés annuels à prendre sur la période du ${fmt(a.depart)} au ${fmt(a.fin)} (il s'agit des jours de congés annuels acquis avant la période ${natureAvant(A)}${deduc.length ? ', déduction faite de ' + deduc.join(' et de ') : ''}).${dateLimite(a.etat)}`);
+      } else if(a.report<0){
+        lignes.push(`- Au titre de l'année ${A.an} : vous avez pris ${nj(-a.report)} de congés annuels de plus que ceux acquis avant la période ${natureAvant(A)} ; ce nombre est déduit de votre droit à report.`);
+      }
+    }
+    const S=A.sante, F=A.fam, jours=S.totalRetenu+F.totalRetenu;
+    if(jours>0){
+      const nature = S.totalRetenu>0 && F.totalRetenu>0 ? 'pour raison de santé ou liée aux responsabilités parentales ou familiales'
+                   : S.totalRetenu>0 ? 'pour raison de santé' : 'liée aux responsabilités parentales ou familiales';
+      const plafonds=[];
+      if(S.ecret>0) plafonds.push(`${nj(S.plafond.cap)} au titre de la maladie`);
+      if(F.ecret>0) plafonds.push(`${nj(F.plafond.cap)} au titre des responsabilités parentales ou familiales`);
+      const echu = S.etat==='PERDU';          // même fenêtre de report pour les deux natures
+      if(!echu) effectifs++;
+      lignes.push(`- Au titre de l'année ${A.an} : le report est de ${nj(jours)} de congés annuels à prendre sur la période du ${fmt(S.depart)} au ${fmt(S.fin)} (il s'agit des jours de congés annuels acquis pendant la ou les période(s) ${nature}).`
+        + (plafonds.length ? ` Ce nombre tient compte du plafond de report (${plafonds.join(' ; ')}).` : '')
+        + (echu ? ECHU : dateLimite(S.etat)));
     }
   }
-  L.push('Nous restons à votre disposition pour toute précision.', '', 'Cordialement,', '', 'Le service des ressources humaines', 'Collectivité européenne d\'Alsace');
+  /* année de la reprise : règles de droit commun pour les congés acquis après les périodes d'absence */
+  lignes.push(`- Au titre de l'année ${modele.reprise.getFullYear()} : application des règles de droit commun pour les congés annuels au prorata de la période restante jusqu'à la fin de l'année et de la quotité de travail (il s'agit des jours de congés annuels acquis après la ou les période(s) ${natureGenerique}).`);
+
+  const absences=periodesAbsence(modele);
+  const L=['Madame, Monsieur,', ''];
+  if(absences.length) L.push(`Vous avez été absent(e) ${motifsAbsence} sur ${absences.length>1 ? 'les périodes' : 'la période'} ${listePeriodes(absences)}.`, '');
+  if(effectifs>0) L.push(`Je vous informe que vous pouvez bénéficier d'un droit au report de vos congés annuels, ${DECRETS}`, '', 'Ce report correspond au nombre de jours suivants :', '');
+  else L.push(`Je vous informe que vous ne pouvez pas bénéficier d'un droit au report de vos congés annuels, ${DECRETS}`, '', 'Situation de vos congés annuels :', '');
+  lignes.forEach(l=>L.push(l, ''));
+  if(effectifs>0) L.push("Ces jours de report seront alimentés via le logiciel Incovar ou en version papier dans le service copie N+1 (agent hors Incovar). J'attire votre attention sur le fait que la prise de ces congés reste soumise au principe de nécessités de service et à l'accord de votre supérieur hiérarchique.", '',
+                         'Enfin, les jours de congés annuels issus du report qui ne seraient pas posés après les périodes précitées seront perdus.', '');
+  L.push('En vous souhaitant bonne réception.');
   return {objet, corps:L.join('\n')};
 }
 </script>
@@ -839,7 +910,7 @@ const PRESETS = {
 ============================================================ */
 const JEU_TESTS = (function(){
   const AUJOURDHUI = new Date(2026, 10, 13);   // date figée : résultats reproductibles
-  const M = {calculerReports, plafondProratise, ecreter, arrondiDemi, acquis, acquisBrut, jours360, fin15mois, dISO, fmt, fnum, PRESETS, construireCourrier, nj};
+  const M = {calculerReports, plafondProratise, ecreter, arrondiDemi, acquis, acquisBrut, jours360, fin15mois, dISO, fmt, fnum, PRESETS, construireCourrier, nj, decompteSeuil};
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
   /* ---------- Données d'un dossier → entrée du moteur ---------- */
@@ -853,6 +924,8 @@ const JEU_TESTS = (function(){
       poses, aujourdhui: AUJOURDHUI
     }, surcharge || {});
   }
+  /* Reports déjà attribués : [{an, j}] → { année : jours } */
+  const repObj = r => { const o = {}; (r || []).forEach(x => { o[x.an] = (o[x.an] || 0) + x.j; }); return o; };
 
   /* ============================================================
      CAS SYNTHÉTIQUES : données + résultat attendu (lignes du récapitulatif, total)
@@ -942,6 +1015,11 @@ const JEU_TESTS = (function(){
     'Maladie du 01/06 au 31/12/2024 : 210 j → 14,5. Absent au 31/12 : le report court à compter du 01/01/2025 (jusqu\'au 31/03/2026).',
     {agent: 'Cas 19', reprise: '2025-01-01', poses: [], per: [{type: 'SANTE', deb: '2024-06-01', fin: '2024-12-31', q: 100}]},
     {total: 14.5, lignes: [['sante', 2024, 14.5, '2025-01-01', '2026-03-31']]});
+
+  ajouter('c20', 'Report déjà attribué dans l\'année (exemple de la demande)',
+    'Maladie du 01/01 au 05/09/2026 : 245 j → 17,01 → 17 (plafond 20, aucun écrêtement). 5 j de report déjà attribués dans l\'année : seuil 20 − 5 = 15 j encore attribuables, 2 j au-delà du seuil.',
+    {agent: 'Cas 20', reprise: '2026-09-06', poses: [], reports: [{an: 2026, j: 5}], per: [{type: 'SANTE', deb: '2026-01-01', fin: '2026-09-05', q: 100}]},
+    {total: 17, lignes: [['sante', 2026, 17, '2026-09-06', '2027-12-05']], decompte: {attribuable: 15, perdus: 2}});
 
   const CAS = {};
   SYNTH.forEach(c => { CAS[c.id] = c.donnees; });
@@ -1234,117 +1312,101 @@ test('Aucun NaN dans les résultats de tous les cas', () => {
    Toutes les données du courrier doivent venir du calcul : chaque chiffre, chaque date de la fiche
    doit se retrouver dans le message, sans résidu de modèle (« undefined », « NaN », « {{ »…).
 ============================================================ */
-groupe('Courrier d’information à l’agent');
+groupe('Courrier d’information à l’agent (modèle de courrier RH)');
 const courrier = (nom, agent, surcharge) => M.construireCourrier(calcul(nom, surcharge), agent);
 const VARIANTES = [['sans information', {}], ['avec information', { infoDate: M.dISO('2026-10-29') }]];
+const DECRETS_TXT = 'décret n° 2025-564 du 21 juin 2025 relatif aux régimes dérogatoires de report et d\'indemnisation des droits à congé annuel dans la fonction publique et du décret n° 2026-768 du 11 août 2026 relatif à l\'information du fonctionnaire sur les modalités de report de jours de congé annuel non pris';
 
-test('Objet et en-tête : agent, date de reprise, décret', () => {
+test('Objet, formule d’appel, décrets, paragraphe Incovar et clôture du modèle de courrier', () => {
   const c = courrier('ex3', 'Agent Test');
   eq(c.objet, 'Information sur vos droits au report de congés annuels — Agent Test');
   eq(courrier('ex3', '').objet, 'Information sur vos droits au report de congés annuels');
   eq(courrier('ex3', '   ').objet, 'Information sur vos droits au report de congés annuels');
-  for (const s of ['Bonjour,', 'Suite à votre reprise de fonctions le 16/02/2025', 'décret n° 2025-564 du 21 juin 2025', 'Cordialement,', 'Collectivité européenne d\'Alsace'])
+  for (const s of ['Madame, Monsieur,',
+                   'Je vous informe que vous pouvez bénéficier d\'un droit au report de vos congés annuels, en application des dispositions du ' + DECRETS_TXT + '.',
+                   'Ce report correspond au nombre de jours suivants :', 'logiciel Incovar', 'nécessités de service et à l\'accord de votre supérieur hiérarchique',
+                   'Enfin, les jours de congés annuels issus du report qui ne seraient pas posés après les périodes précitées seront perdus.'])
     if (!c.corps.includes(s)) throw new Error('absent du courrier : « ' + s + ' »');
+  eq(c.corps.startsWith('Madame, Monsieur,\n\nVous avez été absent(e)'), true);
+  eq(c.corps.endsWith('En vous souhaitant bonne réception.'), true);
+  for (const absent of ['Bonjour', 'Cordialement', 'Choix à nous indiquer', 'Récapitulatif', 'Détail par année'])
+    if (c.corps.includes(absent)) throw new Error('élément étranger au modèle : « ' + absent + ' »');
 });
-test('Le total et chaque ligne du récapitulatif (jours + dates de fenêtre) figurent dans le courrier — tous les dossiers', () => {
+test('Périodes d’absence : périodes contiguës regroupées, singulier / pluriel, motifs', () => {
+  eq(courrier('ex1', '').corps.includes('Vous avez été absent(e) pour raison de santé et pour raison liée aux responsabilités parentales ou familiales sur la période du 04/04/2024 au 15/07/2025 inclus.'), true);
+  eq(courrier('ex2', '').corps.includes('Vous avez été absent(e) pour raison de santé sur la période du 14/06/2022 au 13/06/2025 inclus.'), true);
+  eq(courrier('c09', '').corps.includes('Vous avez été absent(e) pour raison liée aux responsabilités parentales ou familiales sur la période du 01/04/2026 au 31/01/2027 inclus.'), true);
+  const deux = M.construireCourrier(M.calculerReports({ poses: {}, aujourdhui: AUJOURDHUI, reprise: M.dISO('2025-08-01'), periodes: [
+    { type: 'SANTE', deb: M.dISO('2025-01-10'), fin: M.dISO('2025-02-10'), q: 1 }, { type: 'ACT', deb: M.dISO('2025-02-11'), fin: M.dISO('2025-04-30'), q: 1 },
+    { type: 'FAM', deb: M.dISO('2025-05-01'), fin: M.dISO('2025-07-31'), q: 1 }] }), '');
+  eq(deux.corps.includes('sur les périodes du 10/01/2025 au 10/02/2025 inclus et du 01/05/2025 au 31/07/2025 inclus.'), true);
+});
+test('Pour chaque année : jours et période de report de la fiche repris tels quels dans le courrier (tous les dossiers)', () => {
   for (const nom of Object.keys(CAS)) for (const [lib, surcharge] of VARIANTES) {
     const m = calcul(nom, surcharge), c = M.construireCourrier(m, 'X');
-    if (m.total > 0 && !c.corps.includes(`vous disposez de ${M.nj(m.total)} de congés annuels reportables`)) throw new Error(`${nom} (${lib}) : total ${m.total} absent`);
-    for (const l of m.recap) {
-      if (!c.corps.includes(`Année ${l.an}`)) throw new Error(`${nom} : année ${l.an} absente`);
-      if (!c.corps.includes(M.nj(Math.abs(l.jours)))) throw new Error(`${nom} (${lib}) : « ${M.nj(Math.abs(l.jours))} » absent (${l.libelle})`);
-      if (l.fin && !c.corps.includes(`du ${M.fmt(l.debut)} au ${M.fmt(l.fin)}`)) throw new Error(`${nom} (${lib}) : fenêtre ${M.fmt(l.debut)} → ${M.fmt(l.fin)} absente`);
-    }
-  }
-});
-test('Chaque période saisie (hors activité après la reprise) apparaît avec ses dates, sa quotité et ses jours acquis', () => {
-  for (const nom of Object.keys(CAS)) {
-    const m = calcul(nom), c = M.construireCourrier(m, '');
     for (const A of m.annees) {
-      const segs = [...(A.avant ? A.avant.segs : []), ...A.sante.compteurs, ...A.fam.compteurs];
-      for (const s of segs) {
-        if (!c.corps.includes(`Du ${M.fmt(s.deb)} au ${M.fmt(s.fin)}`)) throw new Error(`${nom} ${A.an} : période ${M.fmt(s.deb)} → ${M.fmt(s.fin)} absente`);
-        if (!c.corps.includes(`(${Math.round(s.q * 100)} %) : ${M.nj(s.acquis)} acquis`)) throw new Error(`${nom} ${A.an} : « ${M.nj(s.acquis)} acquis » (${Math.round(s.q * 100)} %) absent`);
+      const lignes = m.recap.filter(l => l.an === A.an);
+      const av = lignes.find(l => l.type === 'avant');
+      if (av && !c.corps.includes(`Au titre de l'année ${A.an} : le report est de ${M.nj(av.jours)} de congés annuels à prendre sur la période du ${M.fmt(av.debut)} au ${M.fmt(av.fin)}`))
+        throw new Error(`${nom} (${lib}) : report « avant » ${A.an} absent`);
+      const pend = lignes.filter(l => l.type === 'sante' || l.type === 'fam');
+      if (pend.length) {
+        const j = pend.reduce((t, l) => t + l.jours, 0);
+        if (!c.corps.includes(`Au titre de l'année ${A.an} : le report est de ${M.nj(j)} de congés annuels à prendre sur la période du ${M.fmt(pend[0].debut)} au ${M.fmt(pend[0].fin)}`))
+          throw new Error(`${nom} (${lib}) : report « pendant » ${A.an} (${j} j) absent`);
       }
-      for (const s of A.none) if (!c.corps.includes(`Du ${M.fmt(s.deb)} au ${M.fmt(s.fin)}`)) throw new Error(`${nom} ${A.an} : période sans acquisition absente`);
+      const rg = lignes.find(l => l.type === 'regul');
+      if (rg && !c.corps.includes(`vous avez pris ${M.nj(-rg.jours)} de congés annuels de plus`)) throw new Error(`${nom} (${lib}) : régularisation ${A.an} absente`);
     }
+    if (!c.corps.includes(`Au titre de l'année ${m.reprise.getFullYear()} : application des règles de droit commun`)) throw new Error(`${nom} : droit commun de l'année de reprise absent`);
   }
 });
-test('Aucun résidu de modèle (undefined, NaN, null, {{ }}, [object]) dans aucun courrier', () => {
+test('Aucun résidu de modèle (undefined, NaN, null, {{ }}, [object], « … ») dans aucun courrier', () => {
   for (const nom of Object.keys(CAS)) for (const [lib, surcharge] of VARIANTES) for (const agent of ['', 'Agent Test']) {
     const c = M.construireCourrier(calcul(nom, surcharge), agent);
-    for (const interdit of ['undefined', 'NaN', 'null', '{{', '}}', '[object', 'Infinity']) {
+    for (const interdit of ['undefined', 'NaN', 'null', '{{', '}}', '[object', 'Infinity', '……', 'X jours'])
       if ((c.objet + '\n' + c.corps).includes(interdit)) throw new Error(`${nom} (${lib}) : « ${interdit} » dans le courrier`);
-    }
   }
 });
 test('Singulier en dessous de 2 (« 1,5 jour », « 0,5 jour »), pluriel à partir de 2 (« 2 jours »)', () => {
   eq(M.nj(0.5), '0,5 jour'); eq(M.nj(1), '1 jour'); eq(M.nj(1.5), '1,5 jour'); eq(M.nj(2), '2 jours'); eq(M.nj(13.5), '13,5 jours'); eq(M.nj(20), '20 jours');
 });
-test('Trois formulations du total : positif, nul, négatif (régularisation, accord au singulier)', () => {
-  const base = { poses: {}, aujourdhui: AUJOURDHUI };
-  // positif
-  if (!courrier('ex3', '').corps.includes('vous disposez de 13,5 jours de congés annuels reportables')) throw new Error('total positif');
-  // nul : droits entièrement échus avant la reprise
-  const nul = M.construireCourrier(M.calculerReports({ ...base, periodes: [{ type: 'SANTE', deb: M.dISO('2022-01-01'), fin: M.dISO('2022-12-31'), q: 1 }], reprise: M.dISO('2025-01-01') }), '');
-  eq(nul.corps.includes('aucun jour de congé annuel n\'est reportable'), true);
-  // négatif : 6,5 acquis − 8 posés = −1,5 ; + 0,5 acquis pendant → total −1
-  const neg = M.construireCourrier(M.calculerReports({ ...base, poses: { 2024: 8 },
-    periodes: [{ type: 'ACT', deb: M.dISO('2024-01-01'), fin: M.dISO('2024-03-31'), q: 1 }, { type: 'SANTE', deb: M.dISO('2024-04-01'), fin: M.dISO('2024-04-10'), q: 1 }],
-    reprise: M.dISO('2024-04-11') }), '');
-  eq(neg.corps.includes('aucun jour n\'est reportable : 1 jour posé en excédent est à régulariser'), true);
+test('Congés acquis avant l’absence : déduction des congés déjà pris (omise s’il n’y en a pas)', () => {
+  const ex1 = courrier('ex1', '').corps;
+  eq(ex1.includes('Au titre de l\'année 2024 : le report est de 4,5 jours de congés annuels à prendre sur la période du 16/07/2025 au 15/10/2026 (il s\'agit des jours de congés annuels acquis avant la période pour raison de santé, déduction faite de 2 jours de congés annuels déjà pris au titre de cette année-là).'), true);
+  const c17 = courrier('c17', '').corps;
+  eq(c17.includes('acquis avant la période pour raison de santé ou liée aux responsabilités parentales ou familiales).'), true);   // année 2024 sans absence : nature non précisée, aucune déduction
+  eq(c17.includes('déduction faite'), false);
 });
-test('Droits « perdus » avant la reprise : signalés, et absents du total annoncé (exemple 2 : 31,5 j)', () => {
-  const c = courrier('ex2', '');
-  eq(c.corps.includes('vous disposez de 31,5 jours'), true);
-  eq((c.corps.match(/ces jours ne sont plus reportables/g) || []).length >= 4, true);   // 2022 et 2023, dans le récapitulatif et le détail
-  eq(c.corps.includes('délai du 01/01/2023 au 31/03/2024 échu avant votre reprise'), true);
-  eq(c.corps.includes('à utiliser du 01/09/2025 au 30/11/2026.'), true);                  // 2025 : encore en cours
+test('Congés acquis pendant l’absence : une ligne par année, santé et familial additionnés ; plafond mentionné seulement en cas d’écrêtement', () => {
+  const ex1 = courrier('ex1', '').corps;
+  eq(ex1.includes('Au titre de l\'année 2024 : le report est de 18,5 jours de congés annuels à prendre sur la période du 01/01/2025 au 31/03/2026 (il s\'agit des jours de congés annuels acquis pendant la ou les période(s) pour raison de santé ou liée aux responsabilités parentales ou familiales).'), true);   // 9 + 9,5
+  eq(courrier('ex3', '').corps.includes('Ce nombre tient compte du plafond de report (16 jours au titre de la maladie).'), true);
+  eq(courrier('c07', '').corps.includes('plafond de report'), false);
 });
-test('« Date limite dépassée à ce jour » pour les fenêtres échues depuis la reprise', () => {
-  eq(courrier('ex3', '').corps.includes('à utiliser du 01/01/2025 au 31/03/2026 (date limite dépassée à ce jour)'), true);
+test('Délai échu : phrase du modèle pour les droits perdus ; « date limite dépassée » pour les fenêtres écoulées depuis la reprise', () => {
+  const c = courrier('ex2', '').corps;
+  eq((c.match(/Le délai de droit de report de 15 mois étant échu, vous ne pouvez plus bénéficier de ce report\./g) || []).length, 2);   // 2022 et 2023
+  eq(c.includes('Au titre de l\'année 2022 : le report est de 13,5 jours de congés annuels à prendre sur la période du 01/01/2023 au 31/03/2024'), true);
+  eq(c.includes('La date limite de cette période est dépassée à ce jour.'), true);                                                  // 2024
+  eq(c.includes('à prendre sur la période du 01/09/2025 au 30/11/2026 (il s\'agit des jours de congés annuels acquis pendant la ou les période(s) pour raison de santé).'), true);   // 2025 en cours : aucune mention
 });
-test('Nature de l’absence : santé seule, familial seul, les deux', () => {
-  eq(courrier('ex2', '').corps.includes('du fait de votre congé pour raison de santé, conformément'), true);
-  eq(courrier('c09', '').corps.includes('du fait de votre congé lié aux responsabilités parentales ou familiales, conformément'), true);
-  eq(courrier('ex1', '').corps.includes('du fait de votre congé pour raison de santé et de votre congé lié aux responsabilités parentales ou familiales'), true);
+test('Aucun report possible : formulation négative, sans les paragraphes sur l’alimentation et la perte des jours', () => {
+  const c = courrier('c14', '').corps;
+  eq(c.includes('Je vous informe que vous ne pouvez pas bénéficier d\'un droit au report de vos congés annuels'), true);
+  eq(c.includes('vous pouvez bénéficier d\'un droit au report'), false);
+  eq(c.includes('Le délai de droit de report de 15 mois étant échu'), true);
+  eq(c.includes('Incovar'), false); eq(c.includes('seront perdus'), false);
+  eq(c.endsWith('En vous souhaitant bonne réception.'), true);
 });
-test('Plafond : ligne « ramenés à … par application du plafond » et rappel de la limite quand il y a écrêtement', () => {
-  const c = courrier('ex3', '');
-  eq(c.corps.includes('15,5 jours acquis, ramenés à 11,5 jours par application du plafond de 16 jours'), true);
-  eq(c.corps.includes('limité à 20 jours pour un agent à temps plein'), true);
-  eq(courrier('c07', '').corps.includes('par application du plafond'), false);          // aucun écrêtement : aucune mention
-  eq(courrier('c07', '').corps.includes('limité à 20 jours'), false);
+test('Congés pris en trop : phrase de régularisation (déduite du droit à report)', () => {
+  eq(courrier('ex3', '').corps.includes('Au titre de l\'année 2024 : vous avez pris 0,5 jour de congés annuels de plus que ceux acquis avant la période pour raison de santé ; ce nombre est déduit de votre droit à report.'), true);
+  eq(courrier('c13', '').corps.includes('vous avez pris 1,5 jour de congés annuels de plus'), true);
 });
-test('Solde « avant l’absence » : déduction des congés posés, trop-posés, solde nul', () => {
-  eq(courrier('ex1', '').corps.includes('Solde reportable : 4,5 jours (6,5 jours acquis, moins 2 jours déjà posés)'), true);
-  eq(courrier('ex3', '').corps.includes('Vous avez pris 0,5 jour de plus que les congés acquis avant votre absence'), true);
-  // solde nul : 90 j à 100 % → 6,25 → 6,5 acquis, 6,5 posés
-  const nulAvant = M.construireCourrier(M.calculerReports({ poses: { 2025: 6.5 }, aujourdhui: AUJOURDHUI,
-    periodes: [{ type: 'ACT', deb: M.dISO('2025-01-01'), fin: M.dISO('2025-03-31'), q: 1 }, { type: 'SANTE', deb: M.dISO('2025-04-01'), fin: M.dISO('2025-06-30'), q: 1 }],
-    reprise: M.dISO('2025-07-01') }), '');
-  eq(nulAvant.corps.includes('Aucun jour reportable : les congés acquis avant votre absence ont été pris.'), true);
-  eq(nulAvant.corps.includes('Solde reportable'), false);
-});
-test('Date d’information : phrase explicite avec le 1er jour du mois suivant ; absente sans date', () => {
-  const avec = courrier('c10', '').corps;
-  eq(avec.includes('Cette information vous est donnée le 15/09/2026'), true);
-  eq(avec.includes('il débute le 1er jour du mois suivant l\'information, soit le 01/10/2026'), true);
-  eq(courrier('ex1', '').corps.includes('Cette information vous est donnée'), false);
-});
-test('Reprise passée / à venir : formulation de l’introduction et du choix à indiquer', () => {
-  const passee = courrier('ex3', '').corps;
-  eq(passee.includes('Suite à votre reprise de fonctions le 16/02/2025'), true);
-  eq(passee.includes('vous avez repris vos fonctions avant le 30/04/2025'), true);
-  const future = M.construireCourrier(calcul('ex3', { aujourdhui: M.dISO('2025-01-01') }), '').corps;
-  eq(future.includes('Dans la perspective de votre reprise de fonctions prévue le 16/02/2025'), true);
-  eq(future.includes('vous reprenez vos fonctions avant le 30/04/2025'), true);
-});
-test('Choix à indiquer (option CeA) : présent quand la reprise est avant le 30/04 N+1, absent sinon', () => {
-  eq(courrier('ex3', '').corps.includes('Choix à nous indiquer — congés de l\'année 2024'), true);
-  eq(courrier('ex3', '').corps.includes('plafonné à 16 jours au titre de la maladie'), true);
-  const sans = M.construireCourrier(M.calculerReports({ poses: {}, aujourdhui: AUJOURDHUI, periodes: [{ type: 'SANTE', deb: M.dISO('2022-01-01'), fin: M.dISO('2022-12-31'), q: 1 }], reprise: M.dISO('2025-01-01') }), '');
-  eq(sans.corps.includes('Choix à nous indiquer'), false);
+test('Année de la reprise : règles de droit commun, nature de l’absence reprise du dossier', () => {
+  eq(courrier('ex3', '').corps.includes('Au titre de l\'année 2025 : application des règles de droit commun pour les congés annuels au prorata de la période restante jusqu\'à la fin de l\'année et de la quotité de travail (il s\'agit des jours de congés annuels acquis après la ou les période(s) pour raison de santé).'), true);
+  eq(courrier('ex1', '').corps.includes('acquis après la ou les période(s) pour raison de santé ou liée aux responsabilités parentales ou familiales).'), true);
+  eq(courrier('c09', '').corps.includes('acquis après la ou les période(s) liée aux responsabilités parentales ou familiales).'), true);
 });
 test('Aucun courrier quand aucune année n’est examinée ; la page contient le bloc, masqué à l’impression', () => {
   eq(pageHtml.includes('id="bloc-courrier"') && pageHtml.includes('id="courrier-corps"') && pageHtml.includes('id="courrier-objet"'), true);
@@ -1430,10 +1492,15 @@ test('§12 — résultats et totaux des 5 dossiers de contrôle = ceux du moteur
   const lignes = ["2024 : 4,5 (avant) · 9 (maladie) · 9,5 (familial) — 2025 : 13,5", "2025 : 19 (avant) · 3 (familial) — 2026 : 3 (maladie) · 9,5 (familial)", "2026 : 3,5 (avant) · 3 (maladie) · 7,5 (familial)"];
   for (const s of lignes) if (!texteRegles.includes(s)) throw new Error('page : « ' + s + ' » absent');
 });
-test('Page des règles : 14 sections, sommaire complet, aucune trace de l’ancienne règle ni du choix de méthode', () => {
-  eq((regles.match(/<h3 id="r-/g) || []).length, 14);
+test('§15 — exemple de la page : 17 j de droits, 5 j déjà attribués, seuil 20 j → 15 j attribuables, 2 j au-delà', () => {
+  const g = M.decompteSeuil(calcul('c20'), repObj(CAS.c20.reports)).groupes[0];
+  eq(g.droits, 17); eq(g.deja, 5); eq(g.seuil, 20); eq(g.attribuable, 15); eq(g.perdus, 2);
+  if (!texteRegles.includes('17 j 5 j 20 j 15 j 2 j (perdus)')) throw new Error('exemple du décompte modifié dans la page');
+});
+test('Page des règles : 15 sections, sommaire complet, aucune trace de l’ancienne règle ni du choix de méthode', () => {
+  eq((regles.match(/<h3 id="r-/g) || []).length, 15);
   const ancres = [...regles.matchAll(/href="#(r-[a-z]+)"/g)].map(m => m[1]);
-  eq(ancres.length, 14);
+  eq(ancres.length, 15);
   for (const a of ancres) if (!regles.includes(`id="${a}"`)) throw new Error('ancre sans section : ' + a);
   for (const interdit of ['taux mensuel', 'Fraction exacte', 'fraction exacte', 'quotité saisie manuellement', 'arrondi 0,5 sup', 'fiche «', 'ouvrirFiche', 'name="methode"'])
     if (pageSansTests.includes(interdit)) throw new Error('trace de l’ancienne règle : « ' + interdit + ' »');
@@ -1443,6 +1510,65 @@ test('Page des règles : 14 sections, sommaire complet, aucune trace de l’anci
 });
 
 
+
+groupe('Report déjà attribué dans l\'année : décompte final (sans effet sur le calcul)');
+test('Exemple de la demande : 17 j de droits, 5 j déjà attribués, seuil 20 j → 15 j attribuables, 2 j au-delà du seuil', () => {
+  const m = calcul('c20');
+  eq(m.total, 17);
+  const d = M.decompteSeuil(m, repObj(CAS.c20.reports));
+  eq(d.groupes.length, 1);
+  const g = d.groupes[0];
+  eq(g.droits, 17); eq(g.deja, 5); eq(g.seuil, 20); eq(g.restant, 15); eq(g.attribuable, 15); eq(g.perdus, 2);
+  eq(d.attribuable, 15); eq(d.perdus, 2);
+});
+test('Sans report déjà attribué : tout est attribuable, aucun jour au-delà du seuil (tous les dossiers)', () => {
+  for (const nom of Object.keys(CAS)) {
+    for (const g of M.decompteSeuil(calcul(nom), {}).groupes) { eq(g.perdus, 0, nom + ' ' + g.an + ' ' + g.nature); eq(g.attribuable, g.droits, nom); }
+  }
+});
+test('Report déjà attribué supérieur ou égal au seuil : plus rien d\'attribuable', () => {
+  for (const deja of [20, 25, 40]) { const g = M.decompteSeuil(calcul('c20'), {2026: deja}).groupes[0]; eq(g.attribuable, 0); eq(g.perdus, 17); }
+});
+test('Report déjà attribué faible : tout reste attribuable (17 j de droits, 2 j déjà attribués, 18 j restants)', () => {
+  const g = M.decompteSeuil(calcul('c20'), {2026: 2}).groupes[0];
+  eq(g.restant, 18); eq(g.attribuable, 17); eq(g.perdus, 0);
+});
+test('Le décompte ne modifie ni le calcul ni le total', () => {
+  const m = calcul('c20'), avant = JSON.stringify([m.total, m.recap]);
+  M.decompteSeuil(m, {2026: 9});
+  eq(JSON.stringify([m.total, m.recap]), avant);
+  const m2 = calcul('c20'); eq(JSON.stringify([m2.total, m2.recap]), avant);
+});
+test('Seuil proratisé selon la quotité (exemple 3 à 80 % : seuil 16 j) ; régularisation prise en compte', () => {
+  const g = M.decompteSeuil(calcul('ex3'), {2024: 5}).groupes.find(x => x.an === 2024);
+  eq(g.seuil, 16); eq(g.droits, 11);              // 11,5 − 0,5 de régularisation
+  eq(g.restant, 11); eq(g.attribuable, 11); eq(g.perdus, 0);
+});
+test('Droits « perdus » exclus du décompte (exemple 2 : 2022 et 2023 perdus ; 2024 : 20 j dont 5 j déjà attribués)', () => {
+  const d = M.decompteSeuil(calcul('ex2'), {2024: 5}), g = an => d.groupes.find(x => x.an === an);
+  eq(g(2022).droits, 0); eq(g(2023).droits, 0); eq(g(2024).attribuable, 15); eq(g(2024).perdus, 5);
+});
+test('Année aux deux natures : le report déjà attribué est imputé sur le seuil « maladie »', () => {
+  const d = M.decompteSeuil(calcul('ex1'), {2024: 5});
+  const s = d.groupes.find(x => x.an === 2024 && x.nature === 'SANTE'), f = d.groupes.find(x => x.an === 2024 && x.nature === 'FAM');
+  eq(s.deja, 5); eq(f.deja, 0); eq(f.autre, true); eq(f.seuil, 25);
+});
+test('Famille seule : report déjà attribué imputé sur le seuil de 25 j', () => {
+  const g = M.decompteSeuil(calcul('c09'), {2026: 10}).groupes.find(x => x.an === 2026);
+  eq(g.nature, 'FAM'); eq(g.seuil, 25); eq(g.droits, 25); eq(g.restant, 15); eq(g.attribuable, 15); eq(g.perdus, 10);
+});
+test('Années ignorées : report saisi pour une année sans droit rattaché à un seuil', () => {
+  eq(M.decompteSeuil(calcul('c20'), {2030: 3}).ignores.join(), '2030');
+  eq(M.decompteSeuil(calcul('c12'), {2024: 3}).ignores.join(), '2024');   // congés « avant » d'une année sans absence : aucun seuil
+  eq(M.decompteSeuil(calcul('c20'), {2026: 5}).ignores.length, 0);
+});
+test('Valeurs saisies invalides (négatif, texte, vide) traitées comme 0', () => {
+  for (const v of [-4, NaN, '', 'abc', null, undefined]) eq(M.decompteSeuil(calcul('c20'), {2026: v}).groupes[0].deja, 0);
+});
+test('La page contient la ligne « Report déjà attribué à l\'agent dans l\'année » et son champ de saisie', () => {
+  for (const s of ['Report déjà attribué à l\'agent dans l\'année', 'class="ps-rep"', 'function lireReports', 'function htmlDecompte'])
+    if (!pageSansTests.includes(s)) throw new Error('page : « ' + s + ' » absent');
+});
 
     /* ============================================================
        9. Constats : comportements notés, volontairement NON corrigés
@@ -1472,6 +1598,12 @@ test('Page des règles : 14 sections, sommaire complet, aucune trace de l’anci
       const m = M.calculerReports(entree(c.donnees));
       const obtenu = {total: m.total, lignes: m.recap.map(l => [l.type, l.an, l.jours, l.debut ? iso(l.debut) : null, l.fin ? iso(l.fin) : null])};
       const ecarts = [];
+      if (c.attendu.decompte) {
+        const dd = M.decompteSeuil(m, repObj(c.donnees.reports));
+        obtenu.decompte = {attribuable: dd.attribuable, perdus: dd.perdus};
+        if (dd.attribuable !== c.attendu.decompte.attribuable || dd.perdus !== c.attendu.decompte.perdus)
+          ecarts.push(`décompte attendu : ${c.attendu.decompte.attribuable} j attribuables et ${c.attendu.decompte.perdus} j au-delà du seuil ; obtenu : ${dd.attribuable} et ${dd.perdus}`);
+      }
       if (Math.abs(obtenu.total - c.attendu.total) > 1e-9) ecarts.push(`total attendu ${c.attendu.total}, obtenu ${obtenu.total}`);
       if (obtenu.lignes.length !== c.attendu.lignes.length) ecarts.push(`${c.attendu.lignes.length} ligne(s) attendue(s), ${obtenu.lignes.length} obtenue(s)`);
       c.attendu.lignes.forEach((a, i) => {
@@ -1536,9 +1668,9 @@ test('Page des règles : 14 sections, sommaire complet, aucune trace de l’anci
       const solde = acqAvant - ((inp.poses || {})[y] || 0);
       const util = S.filter(s => s.type !== 'NONE' && s.j > 0);
       const sj = util.reduce((t, s) => t + s.j, 0), sqj = util.reduce((t, s) => t + s.q * s.j, 0);
-      const retenus = {}, listes = {}; let ecAvant = 0;
+      const retenus = {}, listes = {}, caps = {}; let ecAvant = 0;
       for (const T of ['SANTE', 'FAM']) {
-        const cap = r05((T === 'SANTE' ? 20 : 25) * sqj / sj);
+        const cap = r05((T === 'SANTE' ? 20 : 25) * sqj / sj); caps[T] = cap;
         const liste = S.filter(s => s.type === T).map(s => s.ac);
         const inclus = cause === T;
         let reste = Math.max(0, (inclus ? acqAvant : 0) + liste.reduce((t, x) => t + x, 0) - cap);
@@ -1547,17 +1679,38 @@ test('Page des règles : 14 sections, sommaire complet, aucune trace de l’anci
         retenus[T] = liste.reduce((t, x) => t + x, 0); listes[T] = liste;
       }
       const report = solde - ecAvant;
-      detail.push({an: y, acquis: S.map(s => s.ac), sante: listes.SANTE, fam: listes.FAM, avant: avant.length ? {acquis: acqAvant, report} : null});
+      detail.push({an: y, acquis: S.map(s => s.ac), sante: listes.SANTE, fam: listes.FAM, avant: avant.length ? {acquis: acqAvant, report} : null, caps});
       const dPend = reprise > new Date(y, 11, 31) ? new Date(y + 1, 0, 1) : depReprise;
-      if (avant.length && report > 0) lignes.push({an: y, type: 'avant', jours: report, debut: depReprise, fin: fin15(depReprise)});
-      if (avant.length && report < 0) lignes.push({an: y, type: 'regul', jours: report, debut: null, fin: null});
-      if (retenus.SANTE > 0) lignes.push({an: y, type: 'sante', jours: retenus.SANTE, debut: dPend, fin: fin15(dPend)});
-      if (retenus.FAM > 0) lignes.push({an: y, type: 'fam', jours: retenus.FAM, debut: dPend, fin: fin15(dPend)});
+      if (avant.length && report > 0) lignes.push({an: y, type: 'avant', nature: cause, jours: report, debut: depReprise, fin: fin15(depReprise)});
+      if (avant.length && report < 0) lignes.push({an: y, type: 'regul', nature: cause, jours: report, debut: null, fin: null});
+      if (retenus.SANTE > 0) lignes.push({an: y, type: 'sante', nature: 'SANTE', jours: retenus.SANTE, debut: dPend, fin: fin15(dPend)});
+      if (retenus.FAM > 0) lignes.push({an: y, type: 'fam', nature: 'FAM', jours: retenus.FAM, debut: dPend, fin: fin15(dPend)});
     }
     for (const l of lignes) l.etat = l.fin ? (l.fin < reprise ? 'PERDU' : l.fin < inp.aujourdhui ? 'DEPASSE' : 'EN_COURS') : null;
     let total = 0;
     for (const l of lignes) { if (l.jours > 0 && l.fin && l.etat !== 'PERDU') total += l.jours; if (l.jours < 0) total += l.jours; }
     return {lignes, total, detail};
+  }
+
+  /* Décompte du report déjà attribué, recalculé à part à partir des lignes du calcul de référence */
+  function refDecompte(r, reports){
+    const groupes = [];
+    for (const D of r.detail) {
+      const lignes = r.lignes.filter(l => l.an === D.an && l.nature);
+      const aSante = lignes.some(l => l.nature === 'SANTE');
+      const dejaAn = Math.max(0, parseFloat(reports[D.an]) || 0);
+      for (const nat of ['SANTE', 'FAM']) {
+        const ls = lignes.filter(l => l.nature === nat);
+        if (!ls.length) continue;
+        let droits = 0;
+        ls.forEach(l => { if (l.jours > 0 && l.fin && l.etat !== 'PERDU') droits += l.jours; if (l.jours < 0) droits += l.jours; });
+        droits = Math.max(0, droits);
+        const deja = (nat === 'SANTE' || !aSante) ? dejaAn : 0;
+        const attribuable = Math.max(0, Math.min(droits, D.caps[nat] - deja));
+        groupes.push({an: D.an, nature: nat, droits, deja, seuil: D.caps[nat], attribuable, perdus: droits - attribuable});
+      }
+    }
+    return groupes;
   }
 
   /* ============================================================
@@ -1586,6 +1739,8 @@ test('Page des règles : 14 sections, sommaire complet, aucune trace de l’anci
     const poses = []; [...annees].sort().forEach(an => { if (rnd() < 0.5) poses.push({an, j: entier(0, 20) / 2}); });
     const d = {agent: 'Cas généré n° ' + index, reprise: iso(reprise), poses, per};
     if (rnd() < 0.5) d.info = iso(plus(reprise, entier(-20, 90)));
+    d.reports = [];   // report déjà attribué dans l'année (facultatif)
+    [...annees].sort().forEach(an => { if (rnd() < 0.35) d.reports.push({an, j: entier(1, 30) / 2}); });
     return d;
   }
 
@@ -1668,15 +1823,48 @@ test('Page des règles : 14 sections, sommaire complet, aucune trace de l’anci
         if (cle(m) !== cle(autreInfo)) return 'les jours changent avec la date d\'information';
         return null;
       }},
-    {id: 'courrier', libelle: 'Courrier à l\'agent cohérent : tous les chiffres et dates du récapitulatif y figurent, sans résidu de modèle',
+    {id: 'courrier', libelle: 'Courrier à l\'agent conforme au modèle : trame, périodes d\'absence, jours et dates de report de chaque année repris de la fiche, sans résidu de modèle',
       verif: (d, inp, m) => {
         const c = M.construireCourrier(m, d.agent), t = c.objet + '\n' + c.corps;
-        for (const interdit of ['undefined', 'NaN', 'null', '{{', '[object', 'Infinity']) if (t.includes(interdit)) return `« ${interdit} » dans le courrier`;
+        for (const interdit of ['undefined', 'NaN', 'null', '{{', '[object', 'Infinity', '……']) if (t.includes(interdit)) return `« ${interdit} » dans le courrier`;
         if (!m.annees.length) return null;
-        if (m.total > 0 && !c.corps.includes(`vous disposez de ${M.nj(m.total)} de congés annuels reportables`)) return `total ${m.total} absent du courrier`;
-        for (const l of m.recap) {
-          if (!c.corps.includes(M.nj(Math.abs(l.jours))) ) return `« ${M.nj(Math.abs(l.jours))} » absent du courrier (${l.type} ${l.an})`;
-          if (l.fin && !c.corps.includes(`du ${M.fmt(l.debut)} au ${M.fmt(l.fin)}`)) return `fenêtre ${M.fmt(l.debut)} → ${M.fmt(l.fin)} absente du courrier`;
+        if (!c.corps.startsWith('Madame, Monsieur,') || !c.corps.endsWith('En vous souhaitant bonne réception.')) return 'trame du modèle (ouverture ou clôture) non respectée';
+        const premiere = inp.periodes.filter(p => p.type === 'SANTE' || p.type === 'FAM').sort((a, b) => a.deb - b.deb)[0];
+        if (premiere && !c.corps.includes(`du ${M.fmt(premiere.deb)} au `)) return `début de la première absence (${M.fmt(premiere.deb)}) absent du courrier`;
+        for (const an of [...new Set(m.recap.map(l => l.an))]) {
+          const lignes = m.recap.filter(l => l.an === an);
+          const av = lignes.find(l => l.type === 'avant');
+          if (av && !c.corps.includes(`Au titre de l'année ${an} : le report est de ${M.nj(av.jours)} de congés annuels à prendre sur la période du ${M.fmt(av.debut)} au ${M.fmt(av.fin)}`)) return `report « avant » ${an} (${av.jours} j) absent du courrier`;
+          const pend = lignes.filter(l => l.type === 'sante' || l.type === 'fam');
+          if (pend.length) {
+            const j = pend.reduce((s, l) => s + l.jours, 0);
+            if (!c.corps.includes(`Au titre de l'année ${an} : le report est de ${M.nj(j)} de congés annuels à prendre sur la période du ${M.fmt(pend[0].debut)} au ${M.fmt(pend[0].fin)}`)) return `report « pendant » ${an} (${j} j) absent du courrier`;
+          }
+          const rg = lignes.find(l => l.type === 'regul');
+          if (rg && !c.corps.includes(`vous avez pris ${M.nj(-rg.jours)} de congés annuels de plus`)) return `régularisation ${an} (${rg.jours} j) absente du courrier`;
+        }
+        if (!c.corps.includes(`Au titre de l'année ${m.reprise.getFullYear()} : application des règles de droit commun`)) return 'ligne « droit commun » de l\'année de reprise absente';
+        return null;
+      }},
+    {id: 'decompte', libelle: 'Décompte du report déjà attribué : identique au calcul de référence ; jamais négatif ; attribuable ≤ droits et ≤ seuil − déjà attribué ; aucun jour perdu sans report saisi ; calcul inchangé',
+      verif: (d, inp, m) => {
+        const rep = repObj(d.reports);
+        const avant = JSON.stringify([m.total, m.recap]);
+        const dec = M.decompteSeuil(m, rep);
+        if (JSON.stringify([m.total, m.recap]) !== avant) return 'le décompte modifie le résultat du calcul';
+        for (const g of dec.groupes) {
+          if (g.attribuable < 0 || g.perdus < 0) return `${g.an} ${g.nature} : valeur négative (attribuable ${g.attribuable}, au-delà ${g.perdus})`;
+          if (g.attribuable > g.droits + 1e-9) return `${g.an} ${g.nature} : attribuable ${g.attribuable} > droits ${g.droits}`;
+          if (g.attribuable > Math.max(0, g.seuil - g.deja) + 1e-9) return `${g.an} ${g.nature} : attribuable ${g.attribuable} > seuil ${g.seuil} − déjà attribué ${g.deja}`;
+          if (Math.abs(g.attribuable + g.perdus - g.droits) > 1e-9) return `${g.an} ${g.nature} : attribuable + au-delà ≠ droits`;
+        }
+        if (M.decompteSeuil(m, {}).perdus > 1e-9) return 'des jours sont signalés au-delà du seuil alors qu\'aucun report n\'a été saisi';
+        const r = refDecompte(reference(inp), rep);
+        if (r.length !== dec.groupes.length) return `${dec.groupes.length} groupe(s) dans l'outil, ${r.length} dans le calcul de référence`;
+        for (let i = 0; i < r.length; i++) {
+          const a = dec.groupes[i], b = r[i], cles = ['droits', 'deja', 'seuil', 'attribuable', 'perdus'];
+          if (a.an !== b.an || a.nature !== b.nature || cles.some(k => Math.abs(a[k] - b[k]) > 1e-9))
+            return `groupe ${i + 1} (${a.an} ${a.nature}) : ${cles.map(k => a[k]).join('/')} (outil) / ${cles.map(k => b[k]).join('/')} (référence)`;
         }
         return null;
       }}
@@ -1685,14 +1873,14 @@ test('Page des règles : 14 sections, sommaire complet, aucune trace de l’anci
   function genererEtVerifier(graine, n){
     const rnd = mulberry32(graine);
     const res = INVARIANTS.map(i => ({id: i.id, libelle: i.libelle, ok: true, total: 0, nEchecs: 0, echecs: []}));
-    const stats = {periodes: 0, avecInfo: 0, avecFam: 0, avecNone: 0, avecPoses: 0, sansResultat: 0, lignes: 0, etats: {EN_COURS: 0, DEPASSE: 0, PERDU: 0}, regul: 0};
+    const stats = {periodes: 0, avecInfo: 0, avecFam: 0, avecNone: 0, avecPoses: 0, avecReports: 0, sansResultat: 0, lignes: 0, etats: {EN_COURS: 0, DEPASSE: 0, PERDU: 0}, regul: 0};
     const echantillons = [];
     for (let i = 1; i <= n; i++) {
       const d = genererDossier(rnd, i);
       const inp = entree(d);
       let m; try { m = M.calculerReports(inp); } catch (e) { m = null; }
       stats.periodes += d.per.length; if (d.info) stats.avecInfo++; if (d.per.some(p => p.type === 'FAM')) stats.avecFam++;
-      if (d.per.some(p => p.type === 'NONE')) stats.avecNone++; if (d.poses.length) stats.avecPoses++;
+      if (d.per.some(p => p.type === 'NONE')) stats.avecNone++; if (d.poses.length) stats.avecPoses++; if (d.reports && d.reports.length) stats.avecReports++;
       if (m && m.recap) { if (!m.recap.length) stats.sansResultat++; stats.lignes += m.recap.length; m.recap.forEach(l => { if (l.etat) stats.etats[l.etat]++; if (l.type === 'regul') stats.regul++; }); }
       if (m && m.recap && m.recap.length >= 3 && echantillons.length < 4) echantillons.push({index: i, donnees: d, total: m.total});
       INVARIANTS.forEach((inv, k) => {
@@ -1762,6 +1950,7 @@ function ajouterPose(v){
   div.innerHTML=`
     <div><label>Année</label><input type="number" class="ps-an" min="2015" max="2040" value="${v.an||new Date().getFullYear()}"></div>
     <div><label>CA posés (jours)</label><input type="number" class="ps-j" min="0" step="0.5" value="${v.j??0}"></div>
+    <div><label title="Report déjà attribué à l'agent dans l'année">Report déjà attribué dans l'année (jours)</label><input type="number" class="ps-rep" min="0" step="0.5" value="${v.rep??0}"></div>
     <button type="button" class="suppr" title="Supprimer" onclick="this.parentNode.remove()">✕</button>`;
   document.getElementById('poses').appendChild(div);
 }
@@ -1793,6 +1982,15 @@ function lirePoses(){
   for(const l of document.querySelectorAll('#poses .ligne-pose')){
     const an=parseInt(l.querySelector('.ps-an').value), j=parseFloat(l.querySelector('.ps-j').value)||0;
     if(an) m[an]=(m[an]||0)+j;
+  }
+  return m;
+}
+/* Report déjà attribué par année (facultatif) : n'entre pas dans le calcul, sert au décompte final */
+function lireReports(){
+  const m={};
+  for(const l of document.querySelectorAll('#poses .ligne-pose')){
+    const an=parseInt(l.querySelector('.ps-an').value), j=parseFloat(l.querySelector('.ps-rep').value)||0;
+    if(an && j>0) m[an]=(m[an]||0)+j;
   }
   return m;
 }
@@ -1908,7 +2106,28 @@ function htmlNoteInformation(modele){
   return `<div class="note">L'agent a été informé le ${fmt(i.infoDate)} : le report de 15 mois court à compter du 1<sup>er</sup> jour du mois calendaire suivant l'information, soit le <b>${fmt(i.depart)}</b>.`
     + (i.avantReprise ? ` <b>Attention :</b> cette date est antérieure à la reprise (${fmt(modele.reprise)}).` : '') + `</div>`;
 }
-function htmlRecap(modele, agent){
+/* Décompte final : report déjà attribué dans l'année (n'entre pas dans le calcul ; calculé par decompteSeuil) */
+function htmlDecompte(dec){
+  if(!dec.groupes.length) return '';
+  const ligneDeja = g => g.deja>0 ? `${fnum(g.deja)} j`
+    : g.autre ? `0 j <span class="aide">(imputé sur le seuil « maladie »)</span>`
+    : dec.renseigne ? '0 j' : '<i>non renseigné</i>';
+  const blocs = dec.groupes.map(g => `<tr class="grp"><th colspan="2">Année ${g.an} — seuil « ${g.libelle} » (${g.base} j à temps plein)</th></tr>
+      <tr><td>Droits à report calculés (fiche)</td><td class="mono">${fnum(g.droits)} j</td></tr>
+      <tr><td><b>Report déjà attribué à l'agent dans l'année</b></td><td class="mono">${ligneDeja(g)}</td></tr>
+      <tr><td>Seuil de report <span class="aide">(${htmlPlafondDetail(g.plafond)})</span></td><td class="mono">${fnum(g.seuil)} j</td></tr>
+      <tr><td><b>Report supplémentaire attribuable</b></td><td class="mono"><b>${fnum(g.attribuable)} j</b></td></tr>
+      <tr><td>Jours au‑delà du seuil (non reportables)</td><td class="mono">${fnum(g.perdus)} j</td></tr>`).join('');
+  const total = dec.groupes.length>1
+    ? `<tr class="grp"><th>Total — report supplémentaire attribuable</th><th class="mono">${fnum(dec.attribuable)} j</th></tr>
+      <tr><td>Total — jours au‑delà du seuil</td><td class="mono">${fnum(dec.perdus)} j</td></tr>` : '';
+  const ignores = dec.ignores.length
+    ? `<p class="aide">Report déjà attribué saisi pour ${dec.ignores.join(', ')} : ignoré (aucun droit à report rattaché à un seuil, pour cette année, dans ce calcul).</p>` : '';
+  return `<div class="decompte"><h4>Décompte au regard du seuil de report</h4>
+    <table>${blocs}${total}</table>
+    <p class="aide">Rappel : pour une même année de référence, le report ne peut pas dépasser le seuil de 20 j (maladie) ou 25 j (parental ou familial), <b>report déjà attribué à l'agent dans l'année compris</b>. Ce décompte n'influe pas sur le calcul ci‑dessus.</p>${ignores}</div>`;
+}
+function htmlRecap(modele, agent, decompteHtml){
   const lignes=modele.recap.map(l=>`<tr><td>${l.libelle}</td><td class="mono">${fnum(l.jours)}</td><td class="mono">${l.fin?`${fmt(l.debut)} → ${fmt(l.fin)}`:'à imputer sur les reports'}</td><td>${l.etat?LIB_ETAT_RECAP[l.etat]:'—'}</td></tr>`).join('');
   return `<div class="annee"><h3>Fiche de calcul des reliquats de congés reportés (RCR)</h3><div class="corps">
     <table class="recap" style="margin:0 0 .9rem"><tr><th style="width:36%">Agent</th><td><b>${agent?esc(agent):'<i>non renseigné</i>'}</b></td></tr>
@@ -1919,6 +2138,7 @@ function htmlRecap(modele, agent){
     <table class="recap"><tr><th>Droit à report</th><th>Jours</th><th>Fenêtre de report (15 mois)</th><th>État</th></tr>${lignes}</table>
     <div class="total-bar">Total des droits à report existant à la reprise : <b>${fnum(modele.total)} jours</b></div>
     <p class="aide" style="margin:.4rem 0 0">Les états ci‑dessous sont évalués à la date du jour ; l'outil ne suit pas les jours effectivement posés.</p>
+    ${decompteHtml||''}
     <p class="aide" style="margin-top:.6rem">Convention 30 j/mois, arrondi au 0,5 le plus proche (à chaque période), plafond « maladie » de 20 j proratisé selon la quotité (détail année par année ci-dessous). Ce calcul (RCR) et le retour du choix de l'agent sont à classer au dossier individuel. Rappel CET : pas d'alimentation si moins de 20 jours de congés posés dans l'année.</p>
   </div></div>`;
 }
@@ -1929,7 +2149,7 @@ function htmlCourrier(modele, agent){
     ? `Courrier établi pour une information de l'agent donnée le ${fmt(modele.info.infoDate)}.`
     : `<b>Date d'information non renseignée :</b> les dates de report « à compter de la reprise » sont provisoires. Renseignez dans le formulaire la date d'envoi du courrier, puis relancez le calcul.`;
   return `<div class="annee courrier" id="bloc-courrier"><h3>Courrier d'information à l'agent</h3><div class="corps">
-    <p class="aide" style="margin-top:0">Ce projet est construit à partir du calcul ci‑dessus (agent, dates, jours, périodes, plafonds) et <b>se met à jour à chaque nouveau calcul</b>. Vous pouvez le modifier avant de le copier dans votre messagerie. <b>Il n'est pas imprimé avec la fiche</b> et l'outil n'envoie aucun message.</p>
+    <p class="aide" style="margin-top:0">Ce projet suit le <b>modèle de courrier fourni par les RH</b> (les « … » et les « X » du modèle sont remplacés par les valeurs du calcul ci‑dessus) et <b>se met à jour à chaque nouveau calcul</b>. Vous pouvez le modifier avant de le copier dans votre messagerie. <b>Il n'est pas imprimé avec la fiche</b> et l'outil n'envoie aucun message.</p>
     <p class="aide">${aide}</p>
     <label for="courrier-objet">Objet</label>
     <input id="courrier-objet" value="${esc(c.objet)}">
@@ -1949,9 +2169,9 @@ function copierTexte(id, bouton){
   if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(el.value).then(ok, secours);
   else secours();
 }
-function htmlResultats(modele, agent){
+function htmlResultats(modele, agent, reports){
   if(!modele.annees.length) return `<div class="note alerte">Aucune période d'absence ouvrant droit à report n'a été identifiée dans la chronologie saisie.</div>`;
-  return htmlRecap(modele, agent) + modele.annees.map(A=>htmlAnnee(A, modele)).join('') + htmlCourrier(modele, agent);
+  return htmlRecap(modele, agent, htmlDecompte(decompteSeuil(modele, reports))) + modele.annees.map(A=>htmlAnnee(A, modele)).join('') + htmlCourrier(modele, agent);
 }
 
 /* ============================================================
@@ -1962,7 +2182,7 @@ function calculer(){
   err.textContent=''; zone.innerHTML='';
   const modele=calculerReports(lireFormulaire());
   if(modele.erreur){ err.textContent=modele.erreur; return; }
-  zone.innerHTML=htmlResultats(modele, document.getElementById('agent').value);
+  zone.innerHTML=htmlResultats(modele, document.getElementById('agent').value, lireReports());
   zone.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -2000,7 +2220,10 @@ function chargerDonnees(p){
   document.getElementById('agent').value=p.agent; document.getElementById('reprise').value=p.reprise;
   document.getElementById('infodate').value=p.info||'';
   p.per.forEach(x=>ajouterPeriode({type:x.type,deb:x.deb,fin:x.fin,q:x.q}));
-  (p.poses||[]).forEach(x=>ajouterPose(x));
+  const lignesPose={};
+  (p.poses||[]).forEach(x=>{ (lignesPose[x.an]=lignesPose[x.an]||{an:x.an,j:0,rep:0}).j+=x.j; });
+  (p.reports||[]).forEach(x=>{ (lignesPose[x.an]=lignesPose[x.an]||{an:x.an,j:0,rep:0}).rep+=x.j; });
+  Object.values(lignesPose).forEach(v=>ajouterPose(v));
   montrerVue('calcul'); calculer();
 }
 function chargerDossier(cle){ const d = DOSSIERS_CHARGEABLES[cle]; if(d) chargerDonnees(d); }
@@ -2009,16 +2232,18 @@ function chargerDossier(cle){ const d = DOSSIERS_CHARGEABLES[cle]; if(d) charger
 const st = s => s==='ok' ? '<span class="st st-ok">✓ réussi</span>' : s==='constat' ? '<span class="st st-constat">⚠ constat</span>' : '<span class="st st-ko">✗ échec</span>';
 function htmlResume(d){
   const poses = d.poses && d.poses.length ? ' · congés posés : ' + d.poses.map(x=>`${x.an} : ${fnum(x.j)} j`).join(', ') : '';
-  return `<div class="aide">Reprise le ${fmtISO(d.reprise)}${d.info ? ' · information le ' + fmtISO(d.info) : ''}${poses}</div>`
+  const reports = d.reports && d.reports.length ? ' · report déjà attribué : ' + d.reports.map(x=>`${x.an} : ${fnum(x.j)} j`).join(', ') : '';
+  return `<div class="aide">Reprise le ${fmtISO(d.reprise)}${d.info ? ' · information le ' + fmtISO(d.info) : ''}${poses}${reports}</div>`
     + '<ul class="periodes-resume">' + d.per.map(p=>`<li>${LIB_TYPE_PERIODE[p.type]} · du ${fmtISO(p.deb)} au ${fmtISO(p.fin)}${p.type==='NONE' ? '' : ' · ' + p.q + ' %'}</li>`).join('') + '</ul>';
 }
 const htmlLignes = (lignes, total, modele) => (lignes.length ? lignes.map((l,i)=>`${LIB_TYPE_LIGNE[l[0]]} ${l[1]} : <b>${fnum(l[2])}</b>` + (modele && modele[i] && modele[i].length>3 && l[3] ? `<span class="aide"> · du ${fmtISO(l[3])} au ${fmtISO(l[4])}</span>` : '')).join('<br>') + '<br>' : '') + `Total : <b>${fnum(total)}</b>`;
+const htmlDecompteCas = d => d ? `<br>Décompte : attribuable <b>${fnum(d.attribuable)}</b>, au‑delà du seuil <b>${fnum(d.perdus)}</b>` : '';
 function htmlCas(c){
   DOSSIERS_CHARGEABLES[c.id] = c.donnees;
   return `<tr${c.statut==='ok' ? '' : ' class="ligne-ko"'}>
     <td><b>${esc(c.titre)}</b><div class="aide">${esc(c.description)}</div><details><summary>Données saisies</summary>${htmlResume(c.donnees)}</details></td>
-    <td>${htmlLignes(c.attendu.lignes, c.attendu.total, c.attendu.lignes)}</td>
-    <td>${htmlLignes(c.obtenu.lignes, c.obtenu.total, c.attendu.lignes)}</td>
+    <td>${htmlLignes(c.attendu.lignes, c.attendu.total, c.attendu.lignes)}${htmlDecompteCas(c.attendu.decompte)}</td>
+    <td>${htmlLignes(c.obtenu.lignes, c.obtenu.total, c.attendu.lignes)}${htmlDecompteCas(c.obtenu.decompte)}</td>
     <td>${st(c.statut)}${c.ecarts.length ? '<div class="aide">' + c.ecarts.map(esc).join('<br>') + '</div>' : ''}</td>
     <td><button type="button" class="btn sec mini" onclick="chargerDossier('${c.id}')">Charger</button></td></tr>`;
 }
@@ -2037,7 +2262,7 @@ function htmlGeneres(g){
       <button class="btn mini" type="submit">Relancer</button>
       <button class="btn sec mini" type="button" onclick="nouvelleGraine()">Graine au hasard</button>
     </form>
-    <p class="aide">${g.n} dossiers fictifs générés avec la graine ${g.graine} (même graine = mêmes dossiers) : ${s.periodes} périodes au total, ${s.avecInfo} dossiers avec date d'information, ${s.avecFam} avec congé familial, ${s.avecNone} avec période sans acquisition, ${s.avecPoses} avec congés posés ; ${s.lignes} lignes de report calculées (${s.etats.EN_COURS} en cours, ${s.etats.DEPASSE} délai écoulé, ${s.etats.PERDU} perdues, ${s.regul} régularisations) ; ${s.sansResultat} dossiers sans droit à report.</p>
+    <p class="aide">${g.n} dossiers fictifs générés avec la graine ${g.graine} (même graine = mêmes dossiers) : ${s.periodes} périodes au total, ${s.avecInfo} dossiers avec date d'information, ${s.avecFam} avec congé familial, ${s.avecNone} avec période sans acquisition, ${s.avecPoses} avec congés posés, ${s.avecReports} avec report déjà attribué ; ${s.lignes} lignes de report calculées (${s.etats.EN_COURS} en cours, ${s.etats.DEPASSE} délai écoulé, ${s.etats.PERDU} perdues, ${s.regul} régularisations) ; ${s.sansResultat} dossiers sans droit à report.</p>
     <table><tr><th>Propriété vérifiée sur chaque dossier généré</th><th style="width:14%">Conformes</th><th style="width:12%">Résultat</th></tr>${lignes}</table>
     <details style="margin-top:.8rem"><summary>Quelques dossiers générés (à charger dans le calculateur)</summary>
       <table style="margin-top:.5rem"><tr><th>Dossier</th><th style="width:20%">Résultat</th><th style="width:12%"></th></tr>${ech}</table></details>`;
