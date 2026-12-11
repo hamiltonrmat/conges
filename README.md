@@ -1,4 +1,4 @@
-# Outil de calcul des reports de congés
+# Outil de calcul des reports de congés — Collectivité européenne d'Alsace
 
 > Usage interne RH · régime applicable à compter du **1er juillet 2026** (décret n° 2025‑564 du 21 juin 2025)
 > Fichier de l'outil : `interface/report-conges-interface-v3.html` — **un seul fichier**, aucun serveur, aucune installation.
@@ -28,7 +28,7 @@ Il remplace le calcul manuel (tableau Excel) : l'assistante RH saisit la chronol
 
 **Principe de confidentialité.** Tout le calcul se fait **dans le navigateur** de la personne qui utilise l'outil. Aucune donnée saisie n'est envoyée, enregistrée ou conservée : fermer ou actualiser la page efface tout. Le fichier ne contient aucun appel réseau, et une règle de sécurité intégrée (Content‑Security‑Policy) interdit au navigateur toute connexion sortante. L'outil **n'envoie aucun mail** : il prépare le texte, l'utilisatrice le copie dans sa messagerie.
 
-**Navigateurs :** Edge, Chrome, Firefox (JavaScript activé). L'outil fonctionne aussi hors connexion, en double‑cliquant sur le fichier.
+**Navigateurs :** testé sur Edge puis Chrome (JavaScript activé) ; Firefox non testé. L'outil fonctionne aussi hors connexion, en double‑cliquant sur le fichier.
 
 ---
 
@@ -56,7 +56,7 @@ Ouvrez le fichier : l'outil s'affiche immédiatement (pas d'onglet à choisir).
 | **Date de reprise (effective ou prévue)** | Obligatoire. C'est elle qui sépare les congés acquis « avant » et « pendant » l'absence. |
 | **Date d'information de l'agent** (facultatif) | Date d'envoi du courrier. Le report « à la reprise » court à compter du **1er jour du mois suivant** cette date. **À défaut, le calcul est provisoire** (point de départ = date de reprise). |
 | **Chronologie des périodes** | Une ligne par période : *Type*, *Début*, *Fin (incluse)*, *Quotité %*. Bouton **+ Ajouter une période**. Les périodes sont triées automatiquement par date de début. |
-| **Congés annuels déjà posés** | Une ligne par année d'acquisition : *Année* et *CA posés (jours)*. Bouton **+ Ajouter une année**. |
+| **Congés annuels déjà posés** et **report déjà attribué** | Une ligne par année d'acquisition : *Année*, *CA posés (jours)* et, facultatif, *Report déjà attribué dans l'année (jours)*. Bouton **+ Ajouter une année**. Le report déjà attribué **n'entre pas dans le calcul** : il alimente le décompte de fin de fiche (voir §2.4). |
 
 ### 2.3 Les quatre types de période
 
@@ -77,7 +77,8 @@ La **fiche de calcul des reliquats de congés reportés (RCR)** contient :
 2. une note : soit le **point de départ du report** (si la date d'information est saisie), soit *« Calcul provisoire »* (sinon) ;
 3. le **tableau récapitulatif** : *Droit à report · Jours · Fenêtre de report (15 mois) · État* ;
 4. le **total** : *« Total des droits à report existant à la reprise »* ;
-5. le **détail année par année** : frise chronologique, formule de chaque période (jours × 25 × quotité ÷ 360, arrondi), congés posés déduits, plafond et écrêtement, dates de report, et les encadrés *« choix à solliciter »* le cas échéant.
+5. le **décompte au regard du seuil de report** (ligne *« Report déjà attribué à l'agent dans l'année »*, voir ci‑dessous) ;
+6. le **détail année par année** : frise chronologique, formule de chaque période (jours × 25 × quotité ÷ 360, arrondi), congés posés déduits, plafond et écrêtement, dates de report, et les encadrés *« choix à solliciter »* le cas échéant.
 
 **Les trois états d'une fenêtre de report**
 
@@ -94,6 +95,17 @@ La **fiche de calcul des reliquats de congés reportés (RCR)** contient :
 - **Régularisation (trop‑posés)** : si l'agent a posé plus de congés qu'il n'en avait acquis avant son absence, la ligne apparaît en négatif et vient en diminution du total.
 - **Choix à solliciter** : quand l'agent reprend avant le 30/04 de l'année suivante, un encadré rappelle les deux options à lui proposer (report de 15 mois, ou période de référence jusqu'au 30/04 N+1 avec perte des jours non pris).
 
+**Décompte « report déjà attribué dans l'année »**
+
+Sous le total, un décompte rappelle de **ne pas dépasser le seuil de report** : **20 j** (maladie) ou **25 j** (parental ou familial) à temps plein, proratisé selon la quotité. Pour chaque année et chaque nature, il affiche : les droits calculés, la ligne **« Report déjà attribué à l'agent dans l'année »** (saisie de l'année, ou *non renseigné*), le seuil, le **report supplémentaire attribuable** et les **jours au‑delà du seuil** (non reportables).
+
+> *Exemple :* droits calculés **17 j**, report déjà attribué **5 j**, seuil **20 j** → **15 j** encore attribuables, **2 j** au‑delà du seuil (perdus).
+
+- Ce décompte **n'influe pas sur le calcul** : lignes et total de la fiche sont inchangés.
+- Le report déjà attribué d'une année est imputé sur le seuil « maladie » si l'année comporte des droits au titre de la maladie, sinon sur le seuil « parental / familial ».
+- Sans saisie, **aucun jour n'est signalé au‑delà du seuil** (les droits calculés respectent déjà le plafond de l'année).
+- Le décompte figure sur la fiche imprimée ; le courrier à l'agent n'est pas modifié.
+
 ### 2.5 Imprimer la fiche ou l'enregistrer en PDF
 
 1. Cliquez sur **Imprimer la fiche** (ou `Ctrl+P`).
@@ -106,20 +118,20 @@ La fiche imprimée contient le logo, l'en‑tête et toute la fiche de calcul. *
 
 ### 2.6 Envoyer l'information à l'agent (courrier)
 
-Sous le détail du calcul, le bloc **Courrier d'information à l'agent** propose un **objet** et un **message** déjà rédigés, qui reprennent les éléments du calcul :
+Sous le détail du calcul, le bloc **Courrier d'information à l'agent** propose un **objet** et un **message** qui suivent le **modèle de mail fourni par les RH**. Les textes fixes du modèle sont repris tels quels (« Madame, Monsieur, », références aux décrets n° 2025‑564 et n° 2026‑768, paragraphe sur Incovar, « En vous souhaitant bonne réception. »). Les « … » et les « X » du modèle sont remplacés par les valeurs du calcul :
 
-- la date de reprise (« Suite à votre reprise… » ou « Dans la perspective de votre reprise… prévue le… » si elle est à venir) ;
-- la nature de l'absence (santé, familial, ou les deux) ;
-- le total des jours reportables ;
-- le récapitulatif de chaque droit avec ses dates de report ;
-- le détail de chaque période (dates, nature, quotité, jours acquis, congés posés, plafond appliqué, solde reportable) ;
-- les rappels utiles (plafonds, droit commun après la reprise) ;
-- le paragraphe **« Choix à nous indiquer »** quand l'option CeA s'applique ;
-- la phrase sur la **date d'information** et le point de départ du report.
+- les **périodes d'absence** (« du … au … inclus ») et leur motif (santé et/ou responsabilités parentales ou familiales) ; les périodes qui se suivent sans interruption sont regroupées ;
+- une ligne **« Au titre de l'année X »** par année et par nature de droit :
+  - congés acquis **avant** l'absence : jours reportables, période de report et, s'il y en a, « déduction faite de X jours de congés annuels déjà pris au titre de cette année‑là » ;
+  - congés acquis **pendant** l'absence : jours reportables (maladie et familial additionnés) et période de report ; si la période de 15 mois est terminée avant la reprise, la phrase du modèle « Le délai de droit de report de 15 mois étant échu, vous ne pouvez plus bénéficier de ce report » ;
+  - **règles de droit commun** pour l'année de la reprise ;
+- si aucun report n'est possible, une formulation adaptée (« vous ne pouvez pas bénéficier d'un droit au report… »).
+
+Quelques phrases s'ajoutent au modèle **uniquement quand la situation l'exige** : régularisation de congés pris en trop, mention du plafond de report quand il a joué, « La date limite de cette période est dépassée à ce jour » (dossier ancien). Le récapitulatif chiffré, le détail période par période, les rappels de plafond, le paragraphe « Choix à nous indiquer » et la signature de la première version du courrier **ne figurent plus** : le modèle RH ne les prévoit pas (ils restent sur la fiche).
 
 Comment faire :
 
-1. Renseignez la **date d'information** dans le formulaire (date d'envoi), puis relancez le calcul : le courrier en tient compte.
+1. Renseignez la **date d'information** dans le formulaire (date d'envoi), puis relancez le calcul : les périodes de report du courrier en tiennent compte.
 2. Relisez et modifiez si besoin le texte (zone modifiable).
 3. Cliquez sur **Copier l'objet**, puis **Copier le message**, et collez‑les dans votre messagerie.
 
@@ -129,7 +141,7 @@ Le texte est **régénéré à chaque nouveau calcul** : une modification manuel
 
 - **Charger un exemple : Exemple 1 à 5** — cinq dossiers fictifs prêts à l'emploi pour se familiariser ou vérifier un résultat (survolez le bouton pour voir la situation).
 - **Tout effacer** — vide le formulaire et les résultats.
-- **Règles de calcul** (bouton en haut à droite) — page qui décrit, en 14 sections, tout ce que fait l'outil. Un bouton **← Retour au calculateur** ramène à la saisie, **sans perdre ce qui a été saisi**.
+- **Règles de calcul** (bouton en haut à droite) — page qui décrit, en 15 sections, tout ce que fait l'outil. Un bouton **← Retour au calculateur** ramène à la saisie, **sans perdre ce qui a été saisi**.
 - **Jeu de tests** (petit bouton en bas de page) — voir [§4](#4-qualité--le-jeu-de-tests).
 
 ### 2.8 Bonnes pratiques de saisie
@@ -147,6 +159,8 @@ Le texte est **régénéré à chaque nouveau calcul** : une modification manuel
 | *« Aucune période d'absence ouvrant droit à report n'a été identifiée »* | Aucune année saisie ne contient d'absence (santé/familial) ni d'activité commençant avant la date de reprise. Vérifiez les types et les dates. |
 | Pourquoi le plafond est inférieur à 20 j ? | Il est proratisé selon les quotités de l'année (80 % → 16 j ; 50 % puis 100 % → moyenne pondérée par la durée). Voir la section 6 des règles. |
 | Pourquoi une ligne en négatif ? | Régularisation : plus de congés posés que de congés acquis avant l'absence. |
+| L'agent a déjà eu un report dans l'année : que faire ? | Saisir le nombre de jours dans *Report déjà attribué dans l'année* de la ligne de l'année concernée, puis relancer le calcul : le décompte indique combien de jours restent attribuables sans dépasser le seuil. La fiche (lignes et total) ne change pas. |
+| Le report déjà attribué saisi n'apparaît pas dans le décompte | Il est ignoré si l'année saisie n'a aucun droit rattaché à un seuil dans ce calcul (un message l'indique sous le décompte) : vérifier l'année. |
 | Pourquoi « Délai écoulé à ce jour » ? | Le dossier est ancien : la fenêtre de report est terminée à la date du jour. Le droit existait à la reprise et reste compté dans le total. |
 | La date de départ du report est antérieure à la reprise | Cas où la date d'information est antérieure à la reprise, dans le même mois : la règle est appliquée telle quelle et un avertissement s'affiche. |
 | Où sont enregistrées mes saisies ? | Nulle part : elles ne quittent pas le navigateur et disparaissent à la fermeture de la page. Enregistrez le PDF de la fiche. |
@@ -162,7 +176,7 @@ Le texte est **régénéré à chaque nouveau calcul** : une modification manuel
 
 ## 3. Les règles de calcul en résumé
 
-La **référence détaillée est la page « Règles de calcul » de l'outil** (14 sections, exemples chiffrés recalculés automatiquement à chaque ouverture). En résumé :
+La **référence détaillée est la page « Règles de calcul » de l'outil** (15 sections, exemples chiffrés recalculés automatiquement à chaque ouverture). En résumé :
 
 | Sujet | Règle appliquée |
 |---|---|
@@ -177,18 +191,19 @@ La **référence détaillée est la page « Règles de calcul » de l'outil** (1
 | **Fenêtre de report** | Départ + 15 mois − 1 jour. |
 | **Congé familial** | Quotité imposée à 100 % (temps partiel suspendu). |
 | **Total** | Somme des droits dont la fenêtre n'est pas terminée avant la reprise, régularisations comprises. |
+| **Décompte final** | « Report déjà attribué à l'agent dans l'année » (saisi par année, facultatif) : attribuable = min [droits calculés ; max (0 ; seuil − déjà attribué)] ; seuil = plafond de l'année ; **sans effet sur le calcul**. |
 
 ---
 
 ## 4. Qualité : le jeu de tests
 
-Le jeu de tests est **dans la page** : le bas de page indique en permanence le résultat (ex. *« ✓ 90 contrôles réussis sur 90 · 300 dossiers générés vérifiés · 3 constats »*), en rouge si un contrôle échoue. Le petit bouton **Jeu de tests** ouvre le détail. Les contrôles s'exécutent dans le navigateur, **sans utiliser les données saisies**, à chaque ouverture.
+Le jeu de tests est **dans la page** : le bas de page indique en permanence le résultat (ex. *« ✓ 102 contrôles réussis sur 102 · 300 dossiers générés vérifiés · 3 constats »*), en rouge si un contrôle échoue. Le petit bouton **Jeu de tests** ouvre le détail. Les contrôles s'exécutent dans le navigateur, **sans utiliser les données saisies**, à chaque ouverture.
 
 | Type | Contenu |
 |---|---|
-| **Contrôles unitaires** (63) | Arrondi, comptage des jours, plafonds, écrêtement, points de départ, fenêtres, états, courrier à l'agent, et **cohérence avec la page « Règles de calcul »** (chaque exemple chiffré de la page est recalculé par l'outil). |
-| **Cas synthétiques** (19) | Dossiers construits à la main, avec résultat attendu et dates de report calculés indépendamment. Chacun peut être **chargé dans le calculateur** (bouton *Charger*). |
-| **Dossiers générés au hasard** (300 par défaut) | Dossiers fictifs tirés à partir d'une **graine** (même graine = mêmes dossiers, modifiable dans la page), avec davantage de cas limites (fins de mois, 30/31 décembre, reprise le lendemain). Chaque dossier est **recoupé par un second calcul, écrit séparément** à partir des règles : lignes, jours, dates, états, total et détail période par période doivent être identiques. Huit propriétés sont vérifiées (multiples de 0,5, plafonds respectés, total = somme des lignes, calcul déterministe, jours indépendants de la date du jour et de la date d'information, courrier complet…). |
+| **Contrôles unitaires** (73) | Arrondi, comptage des jours, plafonds, écrêtement, points de départ, fenêtres, états, courrier à l'agent, et **cohérence avec la page « Règles de calcul »** (chaque exemple chiffré de la page est recalculé par l'outil). |
+| **Cas synthétiques** (20) | Dossiers construits à la main, avec résultat attendu et dates de report calculés indépendamment. Chacun peut être **chargé dans le calculateur** (bouton *Charger*). |
+| **Dossiers générés au hasard** (300 par défaut) | Dossiers fictifs tirés à partir d'une **graine** (même graine = mêmes dossiers, modifiable dans la page), avec davantage de cas limites (fins de mois, 30/31 décembre, reprise le lendemain). Chaque dossier est **recoupé par un second calcul, écrit séparément** à partir des règles : lignes, jours, dates, états, total et détail période par période doivent être identiques. Neuf propriétés sont vérifiées (multiples de 0,5, plafonds respectés, total = somme des lignes, calcul déterministe, jours indépendants de la date du jour et de la date d'information, courrier complet, **décompte du report déjà attribué** recoupé par le calcul de référence…). |
 | **Constats** (3) | Comportements notés, **volontairement non corrigés** (voir [§8](#8-points-en-suspens-à-faire-trancher)) ; ils ne comptent pas comme des échecs mais sont signalés. |
 
 **Solidité vérifiée lors de la mise au point :** 24 000 dossiers générés (8 graines), soit environ 90 000 lignes de report, ont été comparés au second calcul **sans aucun écart** ; 12 erreurs volontairement introduites dans le calcul (arrondi, ordre d'écrêtement, plafond, fenêtre, bornes de dates, congés posés…) ont **toutes été détectées**.
@@ -230,7 +245,8 @@ Le fichier est découpé en **blocs de script indépendants** :
 |---|---|
 | La **règle d'arrondi** | une seule fonction : `arrondiDemi` (script `moteur`) — elle sert aux droits **et** au plafond. |
 | Les **plafonds** 20 j / 25 j | constantes `PLAFOND_SANTE` / `PLAFOND_FAM` (script `moteur`). |
-| Le **texte du courrier** | `construireCourrier` (script `courrier`). |
+| Le **décompte du report déjà attribué** | fonction `decompteSeuil` (script `moteur`) ; affichage `htmlDecompte` (script d'interface). |
+| Le **texte du courrier** | `construireCourrier` (script `courrier`), qui reprend la trame du modèle de mail RH (`régles-exemples/mail.md`). |
 | Les **exemples** | `PRESETS` (script `exemples`). |
 | Les **couleurs** | variables `--accent*` au début de la feuille de style (accent actuel : bleu du logo `#0D4094`). |
 | Les **tests** | script `jeu-tests` (les tests sont dans la page, plus dans `run-tests.js`). |
@@ -249,7 +265,7 @@ Le fichier est découpé en **blocs de script indépendants** :
 
 ## 7. Historique des actions
 
-Tout le travail décrit ci‑dessous a été réalisé le **13/11/2026**, à partir de la version v2 de l'interface (24/08/2026) et des documents du dossier `régles-exemples/` (procédure du 01/07/2026, exercices et solutions, tableau Excel d'exemple).
+Le travail décrit ci‑dessous a été réalisé le **13/11/2026** (étapes 1 à 15) et le **11/12/2026** (étape 16), à partir de la version v2 de l'interface (24/08/2026) et des documents du dossier `régles-exemples/` (procédure du 01/07/2026, exercices et solutions, tableau Excel d'exemple).
 
 ### 7.1 Chronologie
 
@@ -269,6 +285,9 @@ Tout le travail décrit ci‑dessous a été réalisé le **13/11/2026**, à par
 | 12 | **Jeu de tests intégré à la page** (demande) : résultat en bas de page, bouton vers le détail, 19 cas synthétiques (avec bouton *Charger*), dossiers générés au hasard recoupés par un second calcul, propriétés, constats ; section 14 de la page des règles. **Exemples renommés** « Exemple 1 » à « Exemple 5 », sans nom d'agent. | 90 contrôles ; 24 000 dossiers sans écart ; 12 erreurs volontaires détectées ; affichage des échecs vérifié sur une copie volontairement fautive. |
 | 13 | **Conseils de mise en ligne** (GitHub + Vercel) : un seul fichier à publier. | Fichier vérifié autonome : aucune ressource externe. |
 | 14 | **Rédaction de ce README** (mode d'emploi + historique). | — |
+| 15 | **Contrôle du fichier de sécurité Vercel** (`vercel.json`, texte fourni) : valide ; l'outil servi avec ces en‑têtes fonctionne entièrement (aucune violation) et l'intégration dans un cadre est bloquée ; recommandation de remplacer `img-src 'self' data:` par `img-src data:`. | Test avec un serveur local, en‑têtes exacts. |
+| 16 | **Report déjà attribué à l'agent dans l'année** (demande du 11/12/2026) : champ par année dans la zone des congés posés, ligne « Report déjà attribué à l'agent dans l'année » et **décompte au regard du seuil (20 j / 25 j)** sous le total de la fiche ; **aucun effet sur le calcul** ; section 15 de la page des règles ; le cas de la demande (17 j de droits, 5 j déjà attribués → 15 j attribuables, 2 j au‑delà) ajouté aux cas synthétiques. | 105 contrôles ; 24 000 dossiers sans écart (reports aléatoires compris) ; 18 erreurs volontaires détectées (dont 6 sur le décompte). |
+| 17 | **Courrier à l'agent selon le modèle de mail RH** (demande du 11/12/2026, modèle `régles-exemples/mail.md`) : le texte est entièrement remplacé par la trame du modèle (formule d'appel, périodes d'absence, décrets n° 2025‑564 et n° 2026‑768, lignes « Au titre de l'année X » avant / pendant / délai échu / droit commun, paragraphe Incovar, clôture) ; les « … » et « X » sont remplis par le calcul ; section 13 de la page des règles réécrite. | 102 contrôles ; 24 000 dossiers sans écart ; 25 erreurs volontaires détectées (dont 7 sur le courrier) ; courriers relus sur 4 dossiers. |
 
 ### 7.2 Incidents rencontrés et corrigés en cours de route
 
@@ -276,6 +295,7 @@ Tout le travail décrit ci‑dessous a été réalisé le **13/11/2026**, à par
 - Une espace manquante dans la ligne du plafond de la fiche (« =16 j ») a été **corrigée**.
 - Un test trop faible (« solde nul ») a été **remplacé par un vrai contrôle**.
 - Les erreurs volontaires ont révélé deux **trous dans le premier jeu de tests** (ordre de l'écrêtement ; reprise exactement le 31 décembre) : le calcul de référence compare maintenant aussi le détail période par période, et des cas limites ont été ajoutés.
+- Lors des vérifications du 11/12/2026, **Edge a cessé de renvoyer le moindre résultat en mode sans interface** (même pour une page triviale) ; les tests dans le navigateur ont été refaits avec **Chrome** (même moteur Chromium), sans écart. Les vérifications précédentes avaient été faites avec Edge.
 
 ### 7.3 Décisions prises
 
@@ -289,6 +309,12 @@ Tout le travail décrit ci‑dessous a été réalisé le **13/11/2026**, à par
 | Valeur exactement au milieu (x,25 / x,75) arrondie **vers le haut**. | Choix de ma part, **à confirmer**. |
 | Plafond proratisé par la moyenne des quotités pondérée par la durée des périodes saisies. | Interprétation des corrections 1 et 3 (exemple « 13,5 j »), **à confirmer**. |
 | Pas de bouton « ouvrir dans la messagerie » (texte long tronqué par certains logiciels) : copie dans le presse‑papiers. | Choix de ma part. |
+| Report déjà attribué saisi **par année** (dans la zone des congés posés) et non en une valeur globale : le seuil de 20 j / 25 j s'apprécie par année de référence. | Choix de ma part, **à confirmer**. |
+| Seuil du décompte = plafond de l'année calculé par l'outil (20 j / 25 j proratisé selon les quotités). | Choix de ma part, **à confirmer**. |
+| Report déjà attribué imputé sur le seuil « maladie » lorsque l'année comporte des droits au titre de la maladie, sinon sur le seuil « parental / familial ». | Choix de ma part, **à confirmer**. |
+| Le décompte figure sur la fiche imprimée ; le courrier à l'agent n'est pas modifié. | Choix de ma part. |
+| Le modèle de mail fourni par les RH remplace le texte rédigé par l'outil ; ses textes fixes sont repris mot pour mot. | Demande. |
+| Phrases ajoutées au modèle quand la situation l'exige : régularisation, plafond de report, « date limite dépassée à ce jour », formulation négative quand aucun report n'est possible. | Choix de ma part, **à confirmer**. |
 
 ---
 
@@ -304,10 +330,13 @@ Tout le travail décrit ci‑dessous a été réalisé le **13/11/2026**, à par
 | 6 | **Plafond familial proratisé** | Même proratisation que pour la maladie ; elle n'existait pas avant. |
 | 7 | **Quotité 100 % pour tous les congés familiaux** | Appliquée aussi à la présence parentale et au proche aidant : à confirmer pour un agent à temps partiel dans ces congés. |
 | 8 | **Période « jusqu'au 30/04 N+1 »** | La procédure l'indique « en attente d'arbitrage » ; l'outil la propose comme option à solliciter. |
-| 9 | **Texte du courrier** | Rédigé pour l'outil : à faire valider par les RH (introduction, « Choix à nous indiquer », signature). |
+| 9 | **Courrier à l'agent** | Suit le modèle RH. À valider : les phrases ajoutées par l'outil (régularisation, plafond de report, « date limite dépassée », formulation négative) ; l'expression « dans le service copie N+1 », reprise mot pour mot du modèle (à vérifier) ; l'absence du paragraphe « Choix à nous indiquer » (option CeA), que le modèle ne prévoit pas : faut‑il le réintégrer ? |
 | 10 | **Fiche imprimée** | La mention « Calcul provisoire » n'y figure pas (voir [§2.5](#25-imprimer-la-fiche-ou-lenregistrer-en-pdf)). |
 | 11 | **Mode d'emploi Word** (`Mode_emploi_outil_report_conges_V2.docx`) | Périmé (anciennes règles, ancien arrondi, onglets) : ce README le remplace. |
 | 12 | **Nom d'agent dans des PDF de correction** | À ne pas publier ; à anonymiser si ces fichiers doivent circuler. |
+| 13 | **Décompte du report déjà attribué** | Saisi par année ; seuil = plafond de l'année (proratisé selon la quotité) ; imputé sur la maladie en priorité dans une année mixte. À confirmer, notamment pour un agent à temps partiel et pour une année mêlant maladie et famille (le report déjà attribué n'est pas ventilé par nature). |
+| 14 | **Courrier à l'agent et report déjà attribué** | Le modèle RH ne le prévoit pas (il ne cite que les congés « déjà pris au titre de cette année‑là ») : le courrier annonce les droits calculés. Faut‑il y mentionner le report déjà attribué ? |
+| 15 | **Navigateurs** | Outil testé sur Edge (jusqu'au 13/11/2026) puis Chrome (11/12/2026) ; Firefox non testé. |
 
 ---
 
